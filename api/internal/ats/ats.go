@@ -146,3 +146,18 @@ func Vocabulary(p profile.Profile, a JobAnalysis, common []string) []string {
 	add(common)
 	return out
 }
+
+// Mentions reports whether text names term as a whole word or phrase.
+// Very short terms ("Go", "R", "C") must match case-sensitively, so "go to
+// market" doesn't count as Go.
+func Mentions(text, term string) bool {
+	if len(Normalize(term)) <= 2 {
+		for _, f := range strings.FieldsFunc(text, isSep) {
+			if strings.Trim(f, ".-/_") == term {
+				return true
+			}
+		}
+		return false
+	}
+	return matches(tokens(text), term)
+}

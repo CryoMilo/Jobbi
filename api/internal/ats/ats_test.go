@@ -50,3 +50,10 @@ func TestVocabulary(t *testing.T) {
 	require.Contains(t, v, "Kubernetes")
 	require.Greater(t, len(CommonTerms()), 100)
 }
+
+func TestMentions(t *testing.T) {
+	require.True(t, Mentions("Built APIs with Node.js and Express", "NodeJS"))
+	require.False(t, Mentions("Built go to market pages", "Go"))
+	require.True(t, Mentions("Services in Go and Python", "Go"))
+	require.False(t, Mentions("RESTful APIs", "REST"))
+}
