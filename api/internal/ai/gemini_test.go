@@ -97,3 +97,17 @@ func TestFakeReturnsDraftsInOrder(t *testing.T) {
 	require.Equal(t, "two", d2.Resume.Headline)
 	require.Equal(t, 2, f.TailorCalls)
 }
+
+func TestGeminiOverloadedThenOK(t *testing.T) {
+	g, calls := server(t, func(n int, w http.ResponseWriter, _ *http.Request) {
+		if n == 1 {
+			w.WriteHeader(503)
+			fmt.Fprint(w, `{"error":{"code":503,"message":"The model is overloaded.","status":"UNAVAILABLE"}}`)
+			return
+		}
+		fmt.Fprint(w, geminiReply(`{"required":[],"niceToHave":[],"requirements":[]}`))
+	})
+	_, err := g.Analyze(context.Background(), key, "job")
+	require.NoError(t, err)
+	require.EqualValues(t, 2, *calls)
+}

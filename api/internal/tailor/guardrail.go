@@ -33,7 +33,7 @@ func fields(p profile.Profile) []field {
 	add("headline", p.Headline, false)
 	add("summary", p.Summary, false)
 	for i, g := range p.Skills {
-		add(fmt.Sprintf("skills[%d]", i), strings.Join(g.Items, ", "), true)
+		add(fmt.Sprintf("skills[%d]", i), g.Name+": "+strings.Join(g.Items, ", "), true)
 	}
 	for i, e := range p.Experience {
 		for j, b := range e.Bullets {
@@ -76,11 +76,6 @@ func sourceText(p profile.Profile) string {
 
 var numberRe = regexp.MustCompile(`\d+(?:[.,]\d+)?`)
 
-func normPhrase(s string) string {
-	s = strings.ToLower(strings.NewReplacer("-", " ", "_", " ", "/", " ").Replace(s))
-	return " " + strings.Join(strings.Fields(s), " ") + " "
-}
-
 // Check returns every place the draft says something the source profile
 // doesn't support (spec §7.3).
 func Check(draft, source profile.Profile, rules profile.HonestyRules, vocab []string) []Violation {
@@ -114,7 +109,7 @@ func Check(draft, source profile.Profile, rules profile.HonestyRules, vocab []st
 			}
 		}
 		for _, b := range rules.BannedPhrases {
-			if strings.TrimSpace(b) != "" && strings.Contains(normPhrase(f.text), normPhrase(b)) {
+			if strings.TrimSpace(b) != "" && ats.Mentions(f.text, b) {
 				out = append(out, Violation{f.section, f.text, fmt.Sprintf("%q is on your honesty list", b)})
 			}
 		}
@@ -129,27 +124,23 @@ func Check(draft, source profile.Profile, rules profile.HonestyRules, vocab []st
 
 	for i, e := range draft.Experience {
 		sec := fmt.Sprintf("experience[%d]", i)
-		var match *profile.Experience
-		for k := range source.Experience {
-			if source.Experience[k].Company == e.Company {
-				match = &source.Experience[k]
-				break
-			}
+		exact, company := false, false
+		for _, s := range source.Experience {
+			company = company || s.Company == e.Company
+			exact = exact || (s.Company == e.Company && s.Title == e.Title && s.Start == e.Start && s.End == e.End && s.Location == e.Location)
 		}
 		line := e.Title + ", " + e.Company
 		switch {
-		case match == nil:
+		case !company:
 			out = append(out, Violation{sec, line, fmt.Sprintf("%q isn't a company in your profile", e.Company)})
-		case match.Title != e.Title:
-			out = append(out, Violation{sec, line, fmt.Sprintf("title changed from %q", match.Title)})
-		case match.Start != e.Start || match.End != e.End:
-			out = append(out, Violation{sec, line, fmt.Sprintf("dates changed from %s – %s", match.Start, match.End)})
+		case !exact:
+			out = append(out, Violation{sec, line, "title, dates or location don't match your profile"})
 		}
 	}
 	for i, ed := range draft.Education {
 		ok := false
 		for _, s := range source.Education {
-			ok = ok || (s.Degree == ed.Degree && s.School == ed.School && s.End == ed.End)
+			ok = ok || (s.Degree == ed.Degree && s.School == ed.School && s.End == ed.End && s.Location == ed.Location)
 		}
 		if !ok {
 			out = append(out, Violation{fmt.Sprintf("education[%d]", i), ed.Degree + ", " + ed.School, "degree, school or date isn't in your profile"})

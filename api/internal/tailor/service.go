@@ -3,6 +3,8 @@ package tailor
 import (
 	"context"
 	"errors"
+	"fmt"
+	"slices"
 	"strings"
 
 	"jobbi/api/internal/ai"
@@ -101,6 +103,9 @@ func (s Service) draft(ctx context.Context, in RunInput, req ai.TailorRequest, v
 		return d, nil, err
 	}
 	d.Resume.Contact = in.Profile.Contact // contact details are never rewritten
+	if err := d.Resume.Validate(); err != nil {
+		return d, nil, fmt.Errorf("%w: draft %v", ai.ErrBadResponse, err)
+	}
 	d.Synonyms = closeSynonyms(d.Synonyms)
 	rules := in.Rules
 	rules.Synonyms = append(append([]profile.Synonym{}, rules.Synonyms...), d.Synonyms...)
@@ -108,26 +113,39 @@ func (s Service) draft(ctx context.Context, in RunInput, req ai.TailorRequest, v
 }
 
 // closeSynonyms keeps only AI-proposed synonyms that are spelling variants of
-// each other ("RESTful APIs"/"REST APIs", "Postgres"/"PostgreSQL"). An AI
-// claiming "Kubernetes" means "Git" must not get past the guardrail.
+// each other ("RESTful APIs"/"REST APIs", "Postgres"/"PostgreSQL", "Vue"/"Vue.js").
+// "Docker"/"R" or "JavaScript"/"Java" must not get past the guardrail.
 func closeSynonyms(in []profile.Synonym) []profile.Synonym {
 	out := []profile.Synonym{}
 	for _, s := range in {
-		a, b := ats.Normalize(s.JobTerm), ats.Normalize(s.ProfileSkill)
-		if a == "" || b == "" {
-			continue
-		}
-		if strings.Contains(a, b) || strings.Contains(b, a) || commonPrefix(a, b) >= 4 {
+		if variant(s.JobTerm, s.ProfileSkill) {
 			out = append(out, s)
 		}
 	}
 	return out
 }
 
-func commonPrefix(a, b string) int {
-	n := 0
-	for n < len(a) && n < len(b) && a[n] == b[n] {
-		n++
+var variantSuffixes = []string{"s", "es", "ful", "js", "ql", "db"}
+
+func variant(a, b string) bool {
+	if na, nb := ats.Normalize(a), ats.Normalize(b); na == "" || nb == "" || na == nb {
+		return na != "" && na == nb
 	}
-	return n
+	wa, wb := strings.Fields(strings.ToLower(a)), strings.Fields(strings.ToLower(b))
+	if len(wa) != len(wb) {
+		return false
+	}
+	for i := range wa {
+		x, y := ats.Normalize(wa[i]), ats.Normalize(wb[i])
+		if len(x) < len(y) {
+			x, y = y, x
+		}
+		if x == y {
+			continue
+		}
+		if len(y) < 3 || !strings.HasPrefix(x, y) || !slices.Contains(variantSuffixes, x[len(y):]) {
+			return false
+		}
+	}
+	return true
 }

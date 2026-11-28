@@ -104,3 +104,20 @@ func TestRunKeepsCloseSynonym(t *testing.T) {
 	require.Empty(t, res.Violations)
 	require.Len(t, res.Synonyms, 1)
 }
+
+func TestCloseSynonyms(t *testing.T) {
+	keep := [][2]string{{"RESTful APIs", "REST APIs"}, {"PostgreSQL", "Postgres"}, {"NodeJS", "Node.js"}, {"Vue.js", "Vue"}, {"MongoDB", "Mongo"}}
+	drop := [][2]string{{"Docker", "R"}, {"MongoDB", "Go"}, {"JavaScript", "Java"}, {"MySQL", "SQL"}, {"React Native", "React"}, {"Kubernetes", "Git"}}
+	for _, p := range keep {
+		require.Len(t, closeSynonyms([]profile.Synonym{{JobTerm: p[0], ProfileSkill: p[1]}}), 1, p)
+	}
+	for _, p := range drop {
+		require.Empty(t, closeSynonyms([]profile.Synonym{{JobTerm: p[0], ProfileSkill: p[1]}}), p)
+	}
+}
+
+func TestRunRejectsEmptyDraft(t *testing.T) {
+	f := &ai.Fake{Drafts: []ai.TailorDraft{{}}}
+	_, err := newService(f).Run(context.Background(), input(t))
+	require.ErrorIs(t, err, ai.ErrBadResponse)
+}

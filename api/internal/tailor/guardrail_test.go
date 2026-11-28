@@ -103,3 +103,40 @@ func TestCheckProjectRenamed(t *testing.T) {
 	require.Len(t, v, 1)
 	require.Equal(t, "projects[0]", v[0].Section)
 }
+
+func TestCheckSkillGroupName(t *testing.T) {
+	src := fixture(t)
+	d := fixture(t)
+	d.Skills[0].Name = "Kubernetes & AWS"
+	require.NotEmpty(t, Check(d, src, profile.HonestyRules{}, vocab(src)))
+}
+
+func TestCheckLocationChanged(t *testing.T) {
+	src := fixture(t)
+	d := fixture(t)
+	d.Experience[0].Location = "Singapore"
+	require.Len(t, Check(d, src, profile.HonestyRules{}, vocab(src)), 1)
+}
+
+func TestCheckTwoRolesSameCompany(t *testing.T) {
+	src := fixture(t)
+	promo := src.Experience[0]
+	promo.Title, promo.Start, promo.End = "Senior Frontend Developer", "Jan 2025", "Present"
+	src.Experience[0].End = "Dec 2024"
+	src.Experience = append([]profile.Experience{promo}, src.Experience...)
+	require.Empty(t, Check(src, src, profile.HonestyRules{}, vocab(src)))
+}
+
+func TestCheckBannedPhraseVariant(t *testing.T) {
+	src := fixture(t)
+	d := fixture(t)
+	d.Headline = "Fullstack Developer"
+	require.Len(t, Check(d, src, profile.HonestyRules{BannedPhrases: []string{"full-stack"}}, vocab(src)), 1)
+}
+
+func TestCheckSlashHidesSkill(t *testing.T) {
+	src := fixture(t)
+	d := fixture(t)
+	d.Experience[0].Bullets[0] = "Built React/Kubernetes features for 4 client websites"
+	require.NotEmpty(t, Check(d, src, profile.HonestyRules{}, vocab(src)))
+}

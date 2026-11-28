@@ -41,7 +41,8 @@ func Normalize(term string) string {
 }
 
 func isSep(r rune) bool {
-	if r == '#' || r == '+' || r == '.' || r == '-' || r == '/' || r == '_' {
+	// '/' and '-' split words ("React/TypeScript", "AWS-hosted"); matches() rejoins "CI/CD".
+	if r == '#' || r == '+' || r == '.' || r == '_' {
 		return false
 	}
 	return unicode.IsSpace(r) || unicode.IsPunct(r) || unicode.IsSymbol(r)

@@ -111,6 +111,8 @@ func apiError(status int, raw []byte, key string) error {
 		return ErrInvalidKey
 	case status == 429:
 		return ErrQuota
+	case status >= 500: // e.g. 503 "model overloaded": worth one retry
+		return fmt.Errorf("AI provider error %d: %s: %w", status, msg, errRetryable)
 	default:
 		return fmt.Errorf("AI provider error %d: %s", status, msg)
 	}

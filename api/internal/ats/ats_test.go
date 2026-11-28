@@ -57,3 +57,12 @@ func TestMentions(t *testing.T) {
 	require.True(t, Mentions("Services in Go and Python", "Go"))
 	require.False(t, Mentions("RESTful APIs", "REST"))
 }
+
+func TestMentionsSlashAndHyphen(t *testing.T) {
+	require.True(t, Mentions("Built with React/TypeScript", "TypeScript"))
+	require.True(t, Mentions("AWS-hosted apps", "AWS"))
+	require.True(t, Mentions("Objective-C and CI/CD", "Objective-C"))
+	require.True(t, Mentions("Objective-C and CI/CD", "CI/CD"))
+	got := Coverage(JobAnalysis{Required: []string{"CSS"}}, "Skills: HTML/CSS")
+	require.Equal(t, []string{"CSS"}, got.Matched)
+}
