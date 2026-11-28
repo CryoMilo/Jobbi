@@ -171,7 +171,7 @@ No table stores API keys.
 
 ## 9. Who builds what
 
-Oak hand-writes the Go handlers and the database layer (schema, migrations, queries); these are their core learning goals. Claude writes the project setup, Docker Compose, Next.js frontend, AI prompt wiring, PDF rendering and the test scaffolding. The plan should order work so Oak's Go/DB tasks are small, teachable steps with a visible result each, and Claude's tasks unblock them.
+Updated 2026-11-28: Claude builds the whole app. Oak learns Next.js, Go, MySQL and Docker separately (outside this project) rather than hand-writing parts of it.
 
 ## 10. Auth, keys, testing
 

@@ -8,7 +8,7 @@ web
 
 ## Stack
 
-Next.js (TypeScript, Tailwind CSS) frontend + Go REST API + MySQL, run locally with Docker Compose. Chosen by Oak as a learning goal (see `docs/superpowers/specs/2026-11-28-jobbi-v1-design.md`). Oak hand-writes the Go handlers and database layer; Claude writes setup, Docker, AI prompt wiring and the remaining code.
+Next.js (TypeScript, Tailwind CSS) frontend + Go REST API + MySQL, run locally with Docker Compose. Chosen by Oak as a learning goal (see `docs/superpowers/specs/2026-11-28-jobbi-v1-design.md`). Claude builds the app; Oak learns the stack separately.
 
 ## Users
 

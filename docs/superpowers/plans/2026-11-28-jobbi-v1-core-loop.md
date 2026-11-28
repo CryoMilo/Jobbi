@@ -10,7 +10,7 @@
 
 **Spec:** `docs/superpowers/specs/2026-11-28-jobbi-v1-design.md`. UI reference: `DESIGN.md`, `mockups/tailor.html`, `mockups/history.html`. Product rules: `PRODUCT.md`.
 
-**Who builds what (spec §9):** Tasks marked **[Oak]** are hand-written by Oak (Go handlers and the database layer) as small teaching steps; the tests in those tasks are written first, by Claude, as the spec Oak codes against. Tasks marked **[Claude]** are implemented by Claude.
+**Who builds what (spec §9, updated 2026-11-28):** Claude builds every task. Oak learns the stack separately.
 
 **Out of scope here (Plan 2):** the check-up onboarding wizard and resume upload/parsing, inline editing of tailored lines and "Add to master profile", the page-length shorten loop, rejecting synonyms from the UI, mascot states and seasonal theme switching, duplicate-at-another-intensity.
 
@@ -75,7 +75,7 @@ web/
 
 ---
 
-### Task 1 [Claude]: Monorepo, Docker Compose and health check
+### Task 1: Monorepo, Docker Compose and health check
 
 **Files:**
 - Create: `docker-compose.yml`, `Makefile`, `api/go.mod`, `api/Dockerfile`, `api/cmd/jobbi/main.go`, `api/internal/httpapi/router.go`, `web/` (create-next-app, TypeScript, Tailwind, App Router), `web/next.config.ts`
@@ -90,7 +90,7 @@ web/
 - [ ] **Step 4: Run** the test (expected: PASS). Then `docker compose up -d` and `curl localhost:3000/api/healthz`. Expected: `{"ok":true}` through the proxy.
 - [ ] **Step 5: Commit** `feat: scaffold monorepo with compose, Go API health and Next.js proxy`.
 
-### Task 2 [Oak]: Database schema and migrations
+### Task 2: Database schema and migrations
 
 **Files:**
 - Create: `api/db/migrations/0001_init.up.sql`, `0001_init.down.sql`, `api/sqlc.yaml`
@@ -113,7 +113,7 @@ web/
 - [ ] **Step 4: Run** `make test-api`. Expected: PASS.
 - [ ] **Step 5: Commit** `feat(db): initial schema and migrations`.
 
-### Task 3 [Oak]: User-scoped store with sqlc
+### Task 3: User-scoped store with sqlc
 
 **Files:**
 - Create: `api/db/queries/{users,sessions,profiles,rules,jobs,tailorings}.sql`, generated `api/internal/db/gen/*`, `api/internal/store/store.go`
@@ -138,7 +138,7 @@ web/
 - [ ] **Step 4: Run** `make test-api`. Expected: PASS.
 - [ ] **Step 5: Commit** `feat(store): user-scoped data access`.
 
-### Task 4 [Claude]: Profile and honesty-rule types
+### Task 4: Profile and honesty-rule types
 
 **Files:**
 - Create: `api/internal/profile/profile.go`, `api/internal/profile/validate.go`, `api/testdata/profile_example.json`
@@ -168,7 +168,7 @@ web/
 - [ ] **Step 4: Run** the tests. Expected: PASS.
 - [ ] **Step 5: Commit** `feat(profile): profile and honesty rule types with fixture`.
 
-### Task 5 [Oak]: Login, sessions and the create-user command
+### Task 5: Login, sessions and the create-user command
 
 **Files:**
 - Create: `api/internal/auth/auth.go`, `api/internal/httpapi/auth_handlers.go`, `api/cmd/jobbi-admin/main.go`
@@ -194,7 +194,7 @@ web/
 - [ ] **Step 4: Run** `make test-api`. Expected: PASS. Then run `docker compose exec api jobbi-admin create-user --email <yours>` and log in with curl.
 - [ ] **Step 5: Commit** `feat(auth): password login with server-side sessions`.
 
-### Task 6 [Oak]: Profile and rules endpoints, error JSON, key-safe logging
+### Task 6: Profile and rules endpoints, error JSON, key-safe logging
 
 **Files:**
 - Create: `api/internal/httpapi/errors.go`, `api/internal/httpapi/logging.go`, `api/internal/httpapi/profile_handlers.go`
@@ -217,7 +217,7 @@ web/
 - [ ] **Step 4: Run** `make test-api`. Expected: PASS.
 - [ ] **Step 5: Commit** `feat(api): profile and honesty rules endpoints`.
 
-### Task 7 [Claude]: AI provider interface, fake provider and Gemini
+### Task 7: AI provider interface, fake provider and Gemini
 
 **Files:**
 - Create: `api/internal/ai/provider.go`, `api/internal/ai/fake.go`, `api/internal/ai/gemini.go`, `api/internal/ai/prompts.go`
@@ -249,7 +249,7 @@ web/
 - [ ] **Step 4: Run** the tests. Expected: PASS.
 - [ ] **Step 5: Commit** `feat(ai): provider interface with Gemini and fake implementations`.
 
-### Task 8 [Claude]: Keyword normalization and coverage
+### Task 8: Keyword normalization and coverage
 
 **Files:**
 - Create: `api/internal/ats/ats.go`
@@ -272,7 +272,7 @@ web/
 - [ ] **Step 4: Run** the tests. Expected: PASS.
 - [ ] **Step 5: Commit** `feat(ats): keyword normalization and coverage`.
 
-### Task 9 [Claude]: Honesty guardrail and tailoring service
+### Task 9: Honesty guardrail and tailoring service
 
 **Files:**
 - Create: `api/internal/tailor/guardrail.go`, `api/internal/tailor/service.go`
@@ -307,7 +307,7 @@ web/
 - [ ] **Step 4: Run** the tests. Expected: PASS.
 - [ ] **Step 5: Commit** `feat(tailor): honesty guardrail and tailoring orchestration`.
 
-### Task 10 [Claude]: PDF rendering and reading
+### Task 10: PDF rendering and reading
 
 **Files:**
 - Create: `api/internal/pdf/template.html` (port of the one-page A4 layout), `api/internal/pdf/render.go`, `api/internal/pdf/read.go`
@@ -332,7 +332,7 @@ web/
 - [ ] **Step 4: Run** `make test-api`. Expected: PASS.
 - [ ] **Step 5: Commit** `feat(pdf): ATS-safe resume rendering and text extraction`.
 
-### Task 11 [Oak]: Tailoring endpoints
+### Task 11: Tailoring endpoints
 
 **Files:**
 - Create: `api/internal/httpapi/tailoring_handlers.go`
@@ -362,7 +362,7 @@ web/
 - [ ] **Step 4: Run** `make test-api`. Expected: PASS.
 - [ ] **Step 5: Commit** `feat(api): tailoring endpoints`.
 
-### Task 12 [Claude]: Web foundation (tokens, login, shell, API client, key storage)
+### Task 12: Web foundation (tokens, login, shell, API client, key storage)
 
 **Files:**
 - Create: `web/app/globals.css`, `web/app/login/page.tsx`, `web/app/(app)/layout.tsx`, `web/components/TopBar.tsx`, `web/components/KeyChip.tsx`, `web/components/NextButton.tsx`, `web/lib/api.ts`, `web/lib/aiKey.ts`
@@ -386,7 +386,7 @@ web/
 - [ ] **Step 4: Run** `npx vitest run`. Expected: PASS.
 - [ ] **Step 5: Commit** `feat(web): tokens, login, app shell and API client`.
 
-### Task 13 [Claude]: Profile page (import master profile JSON)
+### Task 13: Profile page (import master profile JSON)
 
 **Files:**
 - Create: `web/app/(app)/profile/page.tsx`
@@ -405,7 +405,7 @@ web/
 - [ ] **Step 4: Run** the tests. Expected: PASS.
 - [ ] **Step 5: Commit** `feat(web): profile import page`.
 
-### Task 14 [Claude]: Tailor page
+### Task 14: Tailor page
 
 **Files:**
 - Create: `web/app/(app)/tailor/page.tsx`, `web/components/IntensityControl.tsx`, `web/components/VerdictCard.tsx`, `web/components/AtsCard.tsx`, `web/components/ResumePreview.tsx`
@@ -435,7 +435,7 @@ web/
 - [ ] **Step 4: Run** the tests. Expected: PASS.
 - [ ] **Step 5: Commit** `feat(web): tailor page`.
 
-### Task 15 [Claude]: History page and end-to-end test
+### Task 15: History page and end-to-end test
 
 **Files:**
 - Create: `web/app/(app)/history/page.tsx`, `web/e2e/tailor.spec.ts`, `docker-compose.e2e.yml` (sets `JOBBI_AI=fake` so `main.go` uses `ai.Fake`)
