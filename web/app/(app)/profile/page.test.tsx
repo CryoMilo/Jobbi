@@ -50,6 +50,19 @@ describe("ProfilePage", () => {
     expect(await screen.findByText("Saved as version 2.")).toBeInTheDocument();
   });
 
+  it("leaves the rules box empty when no rules are saved yet", async () => {
+    apiMock.getRules.mockResolvedValue({ bannedPhrases: null, skillConfidence: null, contextFacts: null, synonyms: null, pageLimit: 0 });
+    render(<ProfilePage />);
+    await screen.findByDisplayValue(/"fullName": "Mai"/);
+    expect(screen.getByLabelText("Honesty rules JSON")).toHaveValue("");
+  });
+
+  it("shows saved rules", async () => {
+    apiMock.getRules.mockResolvedValue({ bannedPhrases: ["full-stack"], skillConfidence: null, contextFacts: null, synonyms: null, pageLimit: 1 });
+    render(<ProfilePage />);
+    expect(await screen.findByDisplayValue(/full-stack/)).toBeInTheDocument();
+  });
+
   it("saves the Gemini key in this browser", async () => {
     render(<ProfilePage />);
     await userEvent.type(await screen.findByLabelText("Gemini API key"), "AIza-test");

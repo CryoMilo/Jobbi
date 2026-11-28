@@ -110,7 +110,7 @@ func TestCreateErrorMapping(t *testing.T) {
 		err    error
 		status int
 		code   string
-	}{{ai.ErrQuota, 429, "ai_quota"}, {ai.ErrBadResponse, 502, "ai_bad_response"}} {
+	}{{ai.ErrQuota, 429, "ai_quota"}, {ai.ErrBadResponse, 502, "ai_bad_response"}, {ai.ErrBusy, 503, "ai_busy"}} {
 		s := tailoringServer(t, &ai.Fake{Err: tc.err})
 		s.login("a@example.com")
 		s.do(http.MethodPut, "/api/profile", fixtureProfile(t), nil)

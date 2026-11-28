@@ -17,24 +17,41 @@ import (
 
 // Gemini calls the Gemini REST API (generateContent) in JSON mode.
 type Gemini struct {
-	Model   string
-	BaseURL string
-	Timeout time.Duration
-	HTTP    *http.Client
+	Model    string
+	Fallback string          // used for one last try when Model is overloaded
+	Backoff  []time.Duration // wait before retry n
+	BaseURL  string
+	Timeout  time.Duration
+	HTTP     *http.Client
+	Now      func() time.Time
 }
 
 func NewGemini(model string) *Gemini {
-	return &Gemini{Model: model, BaseURL: "https://generativelanguage.googleapis.com", Timeout: 60 * time.Second, HTTP: &http.Client{}}
+	return &Gemini{
+		Model: model, Fallback: "gemini-2.5-flash-lite", Backoff: []time.Duration{2 * time.Second, 6 * time.Second},
+		BaseURL: "https://generativelanguage.googleapis.com", Timeout: 60 * time.Second, HTTP: &http.Client{}, Now: time.Now,
+	}
 }
 
-var errRetryable = errors.New("retryable")
+var (
+	errRetryable = errors.New("retryable")
+	errBusy      = fmt.Errorf("overloaded: %w", errRetryable)
+)
 
-// generate runs one prompt and decodes the JSON reply into out, retrying once
-// on malformed JSON or a timeout.
+// generate runs one prompt and decodes the JSON reply into out. Malformed
+// replies and timeouts get one retry; an overloaded model gets a waited retry
+// and then one try on the fallback model.
 func (g *Gemini) generate(ctx context.Context, key, system, user string, schema map[string]any, out any) error {
+	if g.Now != nil {
+		system = "Today's date is " + g.Now().Format("2 January 2006") + ".\n" + system
+	}
 	var last error
-	for attempt := 0; attempt < 2; attempt++ {
-		err := g.once(ctx, key, system, user, schema, out)
+	for attempt := 0; ; attempt++ {
+		model := g.Model
+		if attempt == 2 {
+			model = g.Fallback
+		}
+		err := g.once(ctx, key, model, system, user, schema, out)
 		if err == nil {
 			return nil
 		}
@@ -42,11 +59,28 @@ func (g *Gemini) generate(ctx context.Context, key, system, user string, schema 
 			return err
 		}
 		last = err
+		max := 2
+		if errors.Is(err, errBusy) && g.Fallback != "" {
+			max = 3
+		}
+		if attempt+1 >= max {
+			break
+		}
+		if attempt < len(g.Backoff) {
+			select {
+			case <-time.After(g.Backoff[attempt]):
+			case <-ctx.Done():
+				return ctx.Err()
+			}
+		}
+	}
+	if errors.Is(last, errBusy) {
+		return ErrBusy
 	}
 	return fmt.Errorf("%w (%v)", ErrBadResponse, strings.TrimSuffix(last.Error(), ": retryable"))
 }
 
-func (g *Gemini) once(ctx context.Context, key, system, user string, schema map[string]any, out any) error {
+func (g *Gemini) once(ctx context.Context, key, model, system, user string, schema map[string]any, out any) error {
 	cfg := map[string]any{"responseMimeType": "application/json", "temperature": 0.3}
 	if schema != nil {
 		cfg["responseSchema"] = schema
@@ -58,7 +92,7 @@ func (g *Gemini) once(ctx context.Context, key, system, user string, schema map[
 	})
 	ctx, cancel := context.WithTimeout(ctx, g.Timeout)
 	defer cancel()
-	url := fmt.Sprintf("%s/v1beta/models/%s:generateContent", g.BaseURL, g.Model)
+	url := fmt.Sprintf("%s/v1beta/models/%s:generateContent", g.BaseURL, model)
 	req, err := http.NewRequestWithContext(ctx, http.MethodPost, url, bytes.NewReader(body))
 	if err != nil {
 		return err
@@ -111,7 +145,9 @@ func apiError(status int, raw []byte, key string) error {
 		return ErrInvalidKey
 	case status == 429:
 		return ErrQuota
-	case status >= 500: // e.g. 503 "model overloaded": worth one retry
+	case status == 503:
+		return fmt.Errorf("AI provider error %d: %s: %w", status, msg, errBusy)
+	case status >= 500:
 		return fmt.Errorf("AI provider error %d: %s: %w", status, msg, errRetryable)
 	default:
 		return fmt.Errorf("AI provider error %d: %s", status, msg)

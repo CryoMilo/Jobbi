@@ -4,13 +4,18 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"io"
 	"net/http"
 	"net/http/httptest"
 	"strings"
 	"sync/atomic"
 	"testing"
+	"time"
 
 	"github.com/stretchr/testify/require"
+
+	"jobbi/api/internal/ats"
+	"jobbi/api/internal/profile"
 )
 
 const key = "sk-test-SECRET123"
@@ -32,6 +37,7 @@ func server(t *testing.T, handler func(n int, w http.ResponseWriter, r *http.Req
 	t.Cleanup(srv.Close)
 	g := NewGemini("gemini-2.5-flash")
 	g.BaseURL = srv.URL
+	g.Backoff = nil // no waiting in tests
 	return g, &calls
 }
 
@@ -110,4 +116,45 @@ func TestGeminiOverloadedThenOK(t *testing.T) {
 	_, err := g.Analyze(context.Background(), key, "job")
 	require.NoError(t, err)
 	require.EqualValues(t, 2, *calls)
+}
+
+func busy(w http.ResponseWriter) {
+	w.WriteHeader(503)
+	fmt.Fprint(w, `{"error":{"code":503,"message":"This model is currently experiencing high demand.","status":"UNAVAILABLE"}}`)
+}
+
+func TestGeminiBusyFallsBackToLiteModel(t *testing.T) {
+	var models []string
+	g, _ := server(t, func(_ int, w http.ResponseWriter, r *http.Request) {
+		models = append(models, r.URL.Path)
+		if strings.Contains(r.URL.Path, "flash-lite") {
+			fmt.Fprint(w, geminiReply(`{"required":[],"niceToHave":[],"requirements":[]}`))
+			return
+		}
+		busy(w)
+	})
+	_, err := g.Analyze(context.Background(), key, "job")
+	require.NoError(t, err)
+	require.Len(t, models, 3)
+	require.Contains(t, models[2], "gemini-2.5-flash-lite")
+}
+
+func TestGeminiBusyEverywhere(t *testing.T) {
+	g, calls := server(t, func(_ int, w http.ResponseWriter, _ *http.Request) { busy(w) })
+	_, err := g.Analyze(context.Background(), key, "job")
+	require.ErrorIs(t, err, ErrBusy)
+	require.EqualValues(t, 3, *calls)
+}
+
+func TestGeminiSendsTodaysDate(t *testing.T) {
+	var body string
+	g, _ := server(t, func(_ int, w http.ResponseWriter, r *http.Request) {
+		b, _ := io.ReadAll(r.Body)
+		body = string(b)
+		fmt.Fprint(w, geminiReply(`{"level":"good","reason":"","met":[],"partial":[],"missing":[],"requiredMet":0,"requiredTotal":0}`))
+	})
+	g.Now = func() time.Time { return time.Date(2026, 11, 29, 9, 0, 0, 0, time.UTC) }
+	_, err := g.Fit(context.Background(), key, ats.JobAnalysis{}, profile.Profile{}, profile.HonestyRules{})
+	require.NoError(t, err)
+	require.Contains(t, body, "Today's date is 29 November 2026")
 }

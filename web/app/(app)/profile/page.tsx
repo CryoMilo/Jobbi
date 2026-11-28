@@ -19,7 +19,11 @@ export default function ProfilePage() {
     api.getProfile()
       .then((r) => { setProfileText(JSON.stringify(r.profile, null, 2)); setVersion(r.version); })
       .catch(() => setProfileText(""));
-    api.getRules().then((r) => setRulesText(JSON.stringify(r, null, 2))).catch(() => setRulesText(""));
+    // No saved rules comes back as all-empty fields; show an empty box, not a template that looks filled in.
+    api.getRules().then((r) => {
+      const empty = !r.bannedPhrases?.length && !Object.keys(r.skillConfidence ?? {}).length && !r.contextFacts?.length && !r.synonyms?.length && !r.pageLimit;
+      setRulesText(empty ? "" : JSON.stringify(r, null, 2));
+    }).catch(() => setRulesText(""));
     setKeySaved(!!aiKey.get());
   }, []);
 
@@ -81,6 +85,7 @@ export default function ProfilePage() {
         <div className="field">
           <label htmlFor="rules-json">Honesty rules JSON</label>
           <textarea id="rules-json" className="textarea" spellCheck={false} style={{ fontFamily: "ui-monospace, monospace", fontSize: 13, minHeight: 140 }}
+            placeholder={'{"bannedPhrases": ["full-stack"], "skillConfidence": {"Node.js": "familiar"}, "pageLimit": 1}'}
             value={rulesText} onChange={(e) => setRulesText(e.target.value)} />
         </div>
         {error && <p className="alert" role="alert">{error}</p>}

@@ -106,8 +106,9 @@ func TestRunKeepsCloseSynonym(t *testing.T) {
 }
 
 func TestCloseSynonyms(t *testing.T) {
-	keep := [][2]string{{"RESTful APIs", "REST APIs"}, {"PostgreSQL", "Postgres"}, {"NodeJS", "Node.js"}, {"Vue.js", "Vue"}, {"MongoDB", "Mongo"}}
-	drop := [][2]string{{"Docker", "R"}, {"MongoDB", "Go"}, {"JavaScript", "Java"}, {"MySQL", "SQL"}, {"React Native", "React"}, {"Kubernetes", "Git"}}
+	keep := [][2]string{{"RESTful APIs", "REST APIs"}, {"PostgreSQL", "Postgres"}, {"Vue.js", "Vue"}, {"MongoDB", "Mongo"}}
+	// Same word after normalizing: nothing to tell the user, matching already treats them alike.
+	drop := [][2]string{{"CSS", "CSS"}, {"NodeJS", "Node.js"}, {"Docker", "R"}, {"MongoDB", "Go"}, {"JavaScript", "Java"}, {"MySQL", "SQL"}, {"React Native", "React"}, {"Kubernetes", "Git"}}
 	for _, p := range keep {
 		require.Len(t, closeSynonyms([]profile.Synonym{{JobTerm: p[0], ProfileSkill: p[1]}}), 1, p)
 	}

@@ -182,6 +182,8 @@ func (h *handlers) aiError(c *gin.Context, err error) bool {
 	switch {
 	case errors.Is(err, ai.ErrInvalidKey):
 		WriteError(c, http.StatusBadRequest, "ai_key_invalid", "Gemini rejected your key. Paste a new one.")
+	case errors.Is(err, ai.ErrBusy):
+		WriteError(c, http.StatusServiceUnavailable, "ai_busy", "Gemini is busy right now. It's not your job description. Try again in a minute.")
 	case errors.Is(err, ai.ErrQuota):
 		WriteError(c, http.StatusTooManyRequests, "ai_quota", "Your Gemini key hit its usage limit. Try again later.")
 	case errors.Is(err, ai.ErrBadResponse):

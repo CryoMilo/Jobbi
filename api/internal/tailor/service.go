@@ -170,6 +170,9 @@ func (s Service) draft(ctx context.Context, in RunInput, req ai.TailorRequest, v
 func closeSynonyms(in []profile.Synonym) []profile.Synonym {
 	out := []profile.Synonym{}
 	for _, s := range in {
+		if ats.Normalize(s.JobTerm) == ats.Normalize(s.ProfileSkill) {
+			continue // same word; matching already treats them alike, nothing to show
+		}
 		if variant(s.JobTerm, s.ProfileSkill) {
 			out = append(out, s)
 		}

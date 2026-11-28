@@ -14,6 +14,7 @@ var (
 	ErrInvalidKey  = errors.New("the AI provider rejected the key")
 	ErrQuota       = errors.New("the AI provider's quota or rate limit was hit")
 	ErrBadResponse = errors.New("the AI provider returned an unusable response")
+	ErrBusy        = errors.New("the AI provider is overloaded right now")
 )
 
 // FitVerdict is the honest "should you apply" judgment for one job.
