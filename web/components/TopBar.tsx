@@ -20,7 +20,7 @@ export function TopBar() {
       </Link>
       <nav className="nav" aria-label="Main">
         {links.map((l) => (
-          <Link key={l.href} href={l.href} aria-current={path.startsWith(l.href) ? "page" : undefined}>{l.label}</Link>
+          <Link key={l.href} href={l.href} aria-current={path.startsWith(l.href) || (l.href === "/profile" && path.startsWith("/checkup")) ? "page" : undefined}>{l.label}</Link>
         ))}
       </nav>
       <KeyChip />

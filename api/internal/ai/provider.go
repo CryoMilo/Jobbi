@@ -52,4 +52,7 @@ type Provider interface {
 	Fit(ctx context.Context, key string, a ats.JobAnalysis, p profile.Profile, r profile.HonestyRules) (FitVerdict, error)
 	Tailor(ctx context.Context, key string, req TailorRequest) (TailorDraft, error)
 	Proofread(ctx context.Context, key string, resume profile.Profile) (ProofreadResult, error)
+	ExtractProfile(ctx context.Context, key, resumeText string) (profile.Profile, error)
+	Questions(ctx context.Context, key string, p profile.Profile) ([]Question, error)
+	ApplyAnswers(ctx context.Context, key string, p profile.Profile, answers []Answer) (CheckupResult, error)
 }

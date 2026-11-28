@@ -24,3 +24,7 @@ export interface TailoringResult {
 export interface TailoringSummary { id: number; company: string; title: string; intensity: Intensity; fitLevel: FitLevel; matched: number; total: number; blocked?: boolean; createdAt: string }
 export interface TailoringDetail extends TailoringResult { company: string; title: string; jobDescription: string; intensity: Intensity; createdAt: string }
 export interface CreateTailoring { company: string; title: string; jobDescription: string; intensity: Intensity }
+
+export interface CheckupOption { label: string; hint: string }
+export interface CheckupQuestion { id: string; topic: string; text: string; quote: string; multi: boolean; options: CheckupOption[] }
+export interface CheckupAnswer { question: string; chosen: string[]; other: string }

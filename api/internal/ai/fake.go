@@ -14,7 +14,12 @@ type Fake struct {
 	Drafts   []TailorDraft // returned in order; the last one repeats
 	// ProofreadResult is returned by Proofread; zero value returns the resume unchanged.
 	ProofreadResult ProofreadResult
-	Err             error // returned by every call when set
+	// Check-up: Extracted is the parsed profile, CheckupQuestions the questions,
+	// Applied the result (zero value returns the profile unchanged with a 1-page rule).
+	Extracted        profile.Profile
+	CheckupQuestions []Question
+	Applied          CheckupResult
+	Err              error // returned by every call when set
 
 	TailorCalls int
 	Requests    []TailorRequest

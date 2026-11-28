@@ -1,4 +1,4 @@
-import type { CreateTailoring, HonestyRules, Profile, TailoringDetail, TailoringResult, TailoringSummary } from "./types";
+import type { CheckupAnswer, CheckupQuestion, CreateTailoring, HonestyRules, Profile, TailoringDetail, TailoringResult, TailoringSummary } from "./types";
 
 export class ApiError extends Error {
   constructor(public status: number, public code: string, message: string) {
@@ -14,6 +14,10 @@ async function request<T>(method: string, path: string, body?: unknown, headers:
     headers: { "Content-Type": "application/json", ...headers },
     body: body === undefined ? undefined : JSON.stringify(body),
   });
+  return parse<T>(res);
+}
+
+async function parse<T>(res: Response): Promise<T> {
   const text = await res.text();
   const data = text ? JSON.parse(text) : undefined;
   if (!res.ok) {
@@ -36,5 +40,13 @@ export const api = {
   getTailoring: (id: number) => request<TailoringDetail>("GET", `/api/tailorings/${id}`),
   updateResume: (id: number, resume: Profile) => request<TailoringResult>("PUT", `/api/tailorings/${id}/resume`, resume),
   proofread: (id: number, key: string) => request<TailoringResult & { changes: string[] }>("POST", `/api/tailorings/${id}/proofread`, undefined, { "X-AI-Key": key }),
+  checkupParse: async (file: File, key: string) => {
+    const form = new FormData();
+    form.append("resume", file);
+    const res = await fetch("/api/checkup/parse", { method: "POST", credentials: "same-origin", headers: { "X-AI-Key": key }, body: form });
+    return parse<{ profile: Profile; questions: CheckupQuestion[] }>(res);
+  },
+  checkupFinish: (profile: Profile, answers: CheckupAnswer[], key: string) =>
+    request<{ profile: Profile; rules: HonestyRules }>("POST", "/api/checkup/finish", { profile, answers }, { "X-AI-Key": key }),
   pdfUrl: (id: number) => `/api/tailorings/${id}/pdf`,
 };

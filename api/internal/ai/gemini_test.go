@@ -159,3 +159,28 @@ func TestGeminiSendsTodaysDate(t *testing.T) {
 	require.Contains(t, body, "Today's date is 29 November 2026")
 	require.Contains(t, body, `"thinkingConfig":{"thinkingLevel":"low"}`)
 }
+
+func TestGeminiCheckupQuestions(t *testing.T) {
+	g, _ := server(t, func(_ int, w http.ResponseWriter, r *http.Request) {
+		b, _ := io.ReadAll(r.Body)
+		require.Contains(t, string(b), "Founder")
+		fmt.Fprint(w, geminiReply(`{"questions":[{"id":"q1","topic":"Reality check","text":"Did you lead other developers?","quote":"Founder & Technical Lead","multi":false,"options":[{"label":"No, I built it myself","hint":"We'll use a solo title"}]}]}`))
+	})
+	qs, err := g.Questions(context.Background(), key, profile.Profile{Experience: []profile.Experience{{Title: "Founder & Technical Lead"}}})
+	require.NoError(t, err)
+	require.Len(t, qs, 1)
+	require.Equal(t, "Reality check", qs[0].Topic)
+	require.Equal(t, "No, I built it myself", qs[0].Options[0].Label)
+}
+
+func TestGeminiApplyAnswers(t *testing.T) {
+	g, _ := server(t, func(_ int, w http.ResponseWriter, r *http.Request) {
+		b, _ := io.ReadAll(r.Body)
+		require.Contains(t, string(b), "I built it myself")
+		fmt.Fprint(w, geminiReply(`{"profile":{"contact":{"fullName":"Oak"},"experience":[{"company":"Shal Phyoke","title":"Founder & Web Developer","start":"Aug 2024","end":"Present"}]},"rules":{"bannedPhrases":["technical lead"],"pageLimit":1}}`))
+	})
+	res, err := g.ApplyAnswers(context.Background(), key, profile.Profile{}, []Answer{{Question: "Did you lead other developers?", Chosen: []string{"No, I built it myself"}}})
+	require.NoError(t, err)
+	require.Equal(t, "Founder & Web Developer", res.Profile.Experience[0].Title)
+	require.Equal(t, []string{"technical lead"}, res.Rules.BannedPhrases)
+}

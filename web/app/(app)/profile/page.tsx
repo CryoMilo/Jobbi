@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect, useState } from "react";
 import { api, ApiError } from "@/lib/api";
 import { aiKey } from "@/lib/aiKey";
@@ -61,6 +62,13 @@ export default function ProfilePage() {
 
   return (
     <main className="page" style={{ maxWidth: 1040, display: "grid", gap: 24 }}>
+      <section className="card" style={{ display: "flex", gap: 16, alignItems: "center", flexWrap: "wrap" }}>
+        <div style={{ flex: "1 1 320px" }}>
+          <h2>Resume check-up</h2>
+          <p className="hint">Upload your resume and answer a few questions. Jobbi builds your profile and honesty rules for you, no JSON needed.</p>
+        </div>
+        <Link className={`btn ${version ? "" : "btn-next"}`} href="/checkup">{version ? "Run it again" : "Start the check-up"}</Link>
+      </section>
       <section className="card" id="key" style={{ display: "grid", gap: 14 }}>
         <h2>Your Gemini key</h2>
         <p className="hint">Jobbi uses your own Google Gemini key. It stays in this browser and is sent only when you tailor a resume. Get a free key at aistudio.google.com/apikey.</p>

@@ -54,5 +54,7 @@ func NewRouter(d Deps) *gin.Engine {
 	priv.GET("/tailorings/:id/pdf", h.tailoringPDF)
 	priv.PUT("/tailorings/:id/resume", h.updateResume)
 	priv.POST("/tailorings/:id/proofread", h.proofread)
+	priv.POST("/checkup/parse", h.checkupParse)
+	priv.POST("/checkup/finish", h.checkupFinish)
 	return r
 }
