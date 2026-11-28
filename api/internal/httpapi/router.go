@@ -1,7 +1,9 @@
 package httpapi
 
 import (
+	"log"
 	"net/http"
+	"os"
 
 	"github.com/gin-gonic/gin"
 
@@ -11,7 +13,8 @@ import (
 
 // Deps holds everything handlers need. Later tasks add fields.
 type Deps struct {
-	Store *store.Store
+	Store  *store.Store
+	Logger *log.Logger // defaults to stderr
 }
 
 type handlers struct {
@@ -21,7 +24,10 @@ type handlers struct {
 func NewRouter(d Deps) *gin.Engine {
 	gin.SetMode(gin.ReleaseMode)
 	r := gin.New()
-	r.Use(gin.Recovery())
+	if d.Logger == nil {
+		d.Logger = log.New(os.Stderr, "", log.LstdFlags)
+	}
+	r.Use(requestLogger(d.Logger), recovery(d.Logger))
 	h := &handlers{st: d.Store}
 
 	api := r.Group("/api")
@@ -34,5 +40,9 @@ func NewRouter(d Deps) *gin.Engine {
 
 	priv := api.Group("", auth.Require(d.Store))
 	priv.GET("/me", h.me)
+	priv.GET("/profile", h.getProfile)
+	priv.PUT("/profile", h.putProfile)
+	priv.GET("/honesty-rules", h.getRules)
+	priv.PUT("/honesty-rules", h.putRules)
 	return r
 }
