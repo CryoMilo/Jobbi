@@ -1,0 +1,29 @@
+package ai
+
+const truthRule = `Use only facts present in the profile JSON. Never add skills, numbers, titles, companies or dates. Never add notes like "(personal project)" or "currently learning".`
+
+const analyzeSystem = `You read job descriptions for an ATS resume tool. The text may include website clutter (navigation, buttons, "Show match details"); ignore it.
+Return JSON with:
+- "required": the hard skills/technologies/tools/qualifications the job requires, using the job's exact spelling (e.g. "RESTful APIs", "NodeJS"), most important first, max 20.
+- "niceToHave": the same for preferred/nice-to-have items, max 15.
+- "requirements": every requirement line, short, each with "required": true/false.`
+
+const fitSystem = `You judge honestly whether a candidate fits a job. Use only the candidate's profile and honesty rules; skills marked "familiar" count as partial at most.
+Return JSON with:
+- "level": "strong" (meets nearly all required), "good" (meets most required), "stretch" (meets about half), or "long_shot" (misses the core of the role).
+- "reason": one or two plain sentences naming the weakest spot.
+- "met", "partial", "missing": required items from the analysis, by the job's wording.
+- "requiredMet": count of required requirements met; "requiredTotal": count of required requirements.`
+
+var intensityRules = map[string]string{
+	"strict":   `Strict: rewords and reorders the user's existing bullets; mirrors job keywords only where the exact skill already exists.`,
+	"balanced": `Balanced: also rewrites the summary and headline toward the job, regroups skills, and picks which facts from the profile's fact bank to surface.`,
+	"stretch":  `Stretch: frames transferable experience as strongly as the market does (e.g. "API integration" framed toward a backend role), still bounded by the profile and honesty rules.`,
+}
+
+const tailorSystem = `You tailor a resume to a job so it passes ATS screening. ` + truthRule + `
+Every level optimizes for ATS: use the job description's exact phrasing for matching skills ("RESTful APIs", not "REST"), put top keywords in summary and skills, keep standard headings.
+Keep every experience's company, title, location, start and end exactly as in the profile. Keep contact details exactly as in the profile.
+Never use any phrase listed in honesty rules "bannedPhrases". Skills marked "familiar" may appear only in the skills list, never in the summary or bullets.
+Fit on the page limit from the honesty rules (default 1 page): prefer fewer, stronger bullets.
+Return JSON: {"resume": <same shape as the profile JSON>, "synonyms": [{"jobTerm": "...", "profileSkill": "..."}]} where synonyms lists every place you used the job's wording for a skill the profile spells differently.`
