@@ -35,7 +35,7 @@ func server(t *testing.T, handler func(n int, w http.ResponseWriter, r *http.Req
 		handler(n, w, r)
 	}))
 	t.Cleanup(srv.Close)
-	g := NewGemini("gemini-2.5-flash")
+	g := NewGemini("gemini-3.8-flash")
 	g.BaseURL = srv.URL
 	g.Backoff = nil // no waiting in tests
 	return g, &calls
@@ -136,7 +136,7 @@ func TestGeminiBusyFallsBackToLiteModel(t *testing.T) {
 	_, err := g.Analyze(context.Background(), key, "job")
 	require.NoError(t, err)
 	require.Len(t, models, 3)
-	require.Contains(t, models[2], "gemini-2.5-flash-lite")
+	require.Contains(t, models[2], "gemini-3.5-flash-lite")
 }
 
 func TestGeminiBusyEverywhere(t *testing.T) {
@@ -157,4 +157,5 @@ func TestGeminiSendsTodaysDate(t *testing.T) {
 	_, err := g.Fit(context.Background(), key, ats.JobAnalysis{}, profile.Profile{}, profile.HonestyRules{})
 	require.NoError(t, err)
 	require.Contains(t, body, "Today's date is 29 November 2026")
+	require.Contains(t, body, `"thinkingConfig":{"thinkingLevel":"low"}`)
 }

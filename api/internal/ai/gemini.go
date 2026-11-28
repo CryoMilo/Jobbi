@@ -28,8 +28,8 @@ type Gemini struct {
 
 func NewGemini(model string) *Gemini {
 	return &Gemini{
-		Model: model, Fallback: "gemini-2.5-flash-lite", Backoff: []time.Duration{2 * time.Second, 6 * time.Second},
-		BaseURL: "https://generativelanguage.googleapis.com", Timeout: 60 * time.Second, HTTP: &http.Client{}, Now: time.Now,
+		Model: model, Fallback: "gemini-3.5-flash-lite", Backoff: []time.Duration{2 * time.Second, 6 * time.Second},
+		BaseURL: "https://generativelanguage.googleapis.com", Timeout: 120 * time.Second, HTTP: &http.Client{}, Now: time.Now,
 	}
 }
 
@@ -81,7 +81,8 @@ func (g *Gemini) generate(ctx context.Context, key, system, user string, schema 
 }
 
 func (g *Gemini) once(ctx context.Context, key, model, system, user string, schema map[string]any, out any) error {
-	cfg := map[string]any{"responseMimeType": "application/json", "temperature": 0.3}
+	// Low thinking keeps Gemini 3 thinking models fast enough for an interactive request.
+	cfg := map[string]any{"responseMimeType": "application/json", "temperature": 0.3, "thinkingConfig": map[string]any{"thinkingLevel": "low"}}
 	if schema != nil {
 		cfg["responseSchema"] = schema
 	}

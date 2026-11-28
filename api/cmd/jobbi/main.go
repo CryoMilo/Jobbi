@@ -27,7 +27,7 @@ func provider() ai.Provider {
 			Verdict:  ai.FitVerdict{Level: "good", Reason: "Your weakest spot is C#, which isn't in your profile.", RequiredMet: 4, RequiredTotal: 5},
 		}
 	}
-	return ai.NewGemini(env("JOBBI_GEMINI_MODEL", "gemini-2.5-flash"))
+	return ai.NewGemini(env("JOBBI_GEMINI_MODEL", "gemini-3.8-flash"))
 }
 
 func main() {
