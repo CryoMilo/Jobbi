@@ -1,0 +1,38 @@
+import type { CreateTailoring, HonestyRules, Profile, TailoringDetail, TailoringResult, TailoringSummary } from "./types";
+
+export class ApiError extends Error {
+  constructor(public status: number, public code: string, message: string) {
+    super(message);
+    this.name = "ApiError";
+  }
+}
+
+async function request<T>(method: string, path: string, body?: unknown, headers: Record<string, string> = {}): Promise<T> {
+  const res = await fetch(path, {
+    method,
+    credentials: "same-origin",
+    headers: { "Content-Type": "application/json", ...headers },
+    body: body === undefined ? undefined : JSON.stringify(body),
+  });
+  const text = await res.text();
+  const data = text ? JSON.parse(text) : undefined;
+  if (!res.ok) {
+    const e = data?.error ?? {};
+    throw new ApiError(res.status, e.code ?? "unknown", e.message ?? "Something went wrong.");
+  }
+  return data as T;
+}
+
+export const api = {
+  login: (email: string, password: string) => request<void>("POST", "/api/auth/login", { email, password }),
+  logout: () => request<void>("POST", "/api/auth/logout"),
+  me: () => request<{ email: string }>("GET", "/api/me"),
+  getProfile: () => request<{ version: number; profile: Profile }>("GET", "/api/profile"),
+  putProfile: (p: Profile) => request<{ version: number }>("PUT", "/api/profile", p),
+  getRules: () => request<HonestyRules>("GET", "/api/honesty-rules"),
+  putRules: (r: HonestyRules) => request<void>("PUT", "/api/honesty-rules", r),
+  createTailoring: (body: CreateTailoring, key: string) => request<TailoringResult>("POST", "/api/tailorings", body, { "X-AI-Key": key }),
+  listTailorings: () => request<TailoringSummary[]>("GET", "/api/tailorings"),
+  getTailoring: (id: number) => request<TailoringDetail>("GET", `/api/tailorings/${id}`),
+  pdfUrl: (id: number) => `/api/tailorings/${id}/pdf`,
+};
