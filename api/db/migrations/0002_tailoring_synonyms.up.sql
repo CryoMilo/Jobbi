@@ -1,0 +1,1 @@
+ALTER TABLE tailorings ADD COLUMN synonyms JSON NOT NULL DEFAULT (JSON_ARRAY()) AFTER violations;

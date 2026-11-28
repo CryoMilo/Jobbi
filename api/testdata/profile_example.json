@@ -1,0 +1,62 @@
+{
+  "contact": {
+    "fullName": "Mai Chanthara",
+    "location": "Bangkok, Thailand",
+    "phone": "+66-8-0000-0000",
+    "email": "mai@example.com",
+    "linkedIn": "linkedin.com/in/mai-chanthara-example",
+    "portfolio": "mai-chanthara.example"
+  },
+  "headline": "Frontend Developer",
+  "summary": "Frontend developer with 3+ years of experience building websites and web applications with React and Tailwind CSS.",
+  "skills": [
+    {"name": "Languages", "items": ["JavaScript", "TypeScript", "HTML5", "CSS", "SQL"]},
+    {"name": "Frontend", "items": ["React", "Tailwind CSS", "Redux", "Vite", "Bootstrap"]},
+    {"name": "APIs & Data", "items": ["REST APIs", "JSON", "PostgreSQL", "Supabase", "Node.js"]},
+    {"name": "Tools", "items": ["Git", "GitHub", "Figma", "Agile/Scrum"]}
+  ],
+  "experience": [
+    {
+      "company": "Lotus Leaf Studio",
+      "title": "Frontend Developer",
+      "location": "Bangkok, Thailand",
+      "start": "Jan 2023",
+      "end": "Present",
+      "bullets": [
+        "Built React features for 4 client websites and web apps in two-week sprints",
+        "Fixed layout and API integration bugs across browsers and devices",
+        "Worked with a 6-person team using Git and GitHub for code review"
+      ]
+    },
+    {
+      "company": "Riverside Noodle Bar",
+      "title": "Founder & Web Developer",
+      "location": "Chiang Mai, Thailand",
+      "start": "Mar 2021",
+      "end": "Dec 2022",
+      "bullets": [
+        "Built an end-to-end online ordering web app handling 80+ orders a day",
+        "Replaced paper order slips with real-time order sync to the kitchen"
+      ]
+    }
+  ],
+  "projects": [
+    {
+      "name": "Noodle Bar Ordering System",
+      "stack": ["React", "Vite", "Supabase", "Tailwind CSS"],
+      "bullets": ["Designed relational Supabase schemas for menu items and orders"]
+    }
+  ],
+  "education": [
+    {
+      "degree": "B.Sc. Information Technology",
+      "school": "Example University",
+      "location": "Bangkok",
+      "end": "Dec 2022",
+      "gpa": "3.40/4.0",
+      "notes": ["Relevant coursework: Web Development, Databases"]
+    }
+  ],
+  "additional": ["Languages: Thai (Native), English (Professional)"],
+  "factBank": ["Riverside Noodle Bar system was built with heavy AI assistance"]
+}

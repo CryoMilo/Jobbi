@@ -1,0 +1,220 @@
+JavaScript
+TypeScript
+Python
+Java
+Kotlin
+Swift
+Objective-C
+C
+C++
+C#
+Go
+Golang
+Rust
+Ruby
+PHP
+Scala
+Elixir
+Dart
+R
+MATLAB
+Perl
+Bash
+PowerShell
+SQL
+HTML
+HTML5
+CSS
+CSS3
+Sass
+SCSS
+Less
+React
+React Native
+Next.js
+Vue
+Vue.js
+Nuxt
+Angular
+AngularJS
+Svelte
+SvelteKit
+jQuery
+Redux
+Zustand
+MobX
+RxJS
+Tailwind CSS
+Bootstrap
+Material UI
+Chakra UI
+Storybook
+Webpack
+Vite
+Babel
+ESLint
+Prettier
+Jest
+Vitest
+Mocha
+Cypress
+Playwright
+Selenium
+Puppeteer
+Testing Library
+Node.js
+Express
+NestJS
+Fastify
+Deno
+Bun
+Django
+Flask
+FastAPI
+Spring
+Spring Boot
+Laravel
+Symfony
+Rails
+Ruby on Rails
+ASP.NET
+.NET
+.NET Core
+Gin
+Echo
+Fiber
+gRPC
+GraphQL
+REST
+REST APIs
+RESTful APIs
+SOAP
+JSON
+XML
+WebSockets
+OAuth
+JWT
+MySQL
+PostgreSQL
+SQL Server
+Oracle
+SQLite
+MongoDB
+Redis
+Cassandra
+DynamoDB
+Elasticsearch
+Firebase
+Supabase
+Prisma
+Sequelize
+TypeORM
+Kafka
+RabbitMQ
+NATS
+Docker
+Kubernetes
+Helm
+Terraform
+Ansible
+Puppet
+Chef
+Jenkins
+GitHub Actions
+GitLab CI
+CircleCI
+CI/CD
+AWS
+Azure
+GCP
+Google Cloud
+Vercel
+Netlify
+Heroku
+Linux
+Nginx
+Apache
+Prometheus
+Grafana
+OpenTelemetry
+Jaeger
+Datadog
+Sentry
+Git
+GitHub
+GitLab
+Bitbucket
+Jira
+Confluence
+Figma
+Sketch
+Adobe XD
+Photoshop
+Illustrator
+Postman
+Swagger
+OpenAPI
+Agile
+Scrum
+Kanban
+Microservices
+Serverless
+Strapi
+Contentful
+WordPress
+Shopify
+Kajabi
+Webflow
+Wix
+Salesforce
+SAP
+Power BI
+Tableau
+Excel
+Pandas
+NumPy
+TensorFlow
+PyTorch
+scikit-learn
+Machine Learning
+Data Analysis
+ETL
+Airflow
+Spark
+Hadoop
+Snowflake
+BigQuery
+dbt
+Unity
+Unreal Engine
+Android
+iOS
+Flutter
+Xamarin
+Electron
+Three.js
+D3.js
+WebGL
+SEO
+Google Analytics
+Accessibility
+WCAG
+Responsive Design
+UI Design
+UX Design
+Unit Testing
+Integration Testing
+TDD
+QA
+Manual Testing
+Test Automation
+ITIL
+Active Directory
+Windows Server
+Networking
+TCP/IP
+DNS
+VMware
+Office 365
+Zendesk
+ServiceNow

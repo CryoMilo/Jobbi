@@ -10,3 +10,6 @@ resume/
 .impeccable/mocks/
 .impeccable/review/
 .impeccable/reference/
+
+# Vitest cache
+.vite/
