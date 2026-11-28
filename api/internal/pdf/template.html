@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>{{.Contact.FullName}} - Resume</title>
+<style>
+  @page { size: A4; margin: 11mm 14mm; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: Arial, "Liberation Sans", Helvetica, sans-serif; font-size: 10pt; line-height: 1.3; color: #111; }
+  header { text-align: center; margin-bottom: 4pt; }
+  h1 { font-size: 18pt; margin: 0; letter-spacing: 0.5pt; text-transform: uppercase; }
+  .headline { font-size: 11pt; margin: 1pt 0 2pt; }
+  .contact { margin: 0; font-size: 9.5pt; }
+  h2 { font-size: 10.5pt; text-transform: uppercase; letter-spacing: 0.6pt; border-bottom: 1px solid #111; padding-bottom: 1pt; margin: 8pt 0 4pt; }
+  h3 { font-size: 10pt; margin: 0; }
+  .entry { margin-bottom: 5pt; break-inside: avoid; }
+  section.keep { break-inside: avoid; }
+  .row { display: flex; justify-content: space-between; gap: 12pt; }
+  .meta { font-style: italic; margin: 0; }
+  .dates { white-space: nowrap; font-weight: bold; }
+  ul { margin: 1pt 0 0; padding-left: 13pt; }
+  li { margin-bottom: 1pt; }
+  p { margin: 0; }
+  .nw { white-space: nowrap; }
+</style>
+</head>
+<body>
+<header>
+  <h1>{{nw .Contact.FullName}}</h1>
+  {{with .Headline}}<p class="headline">{{nw .}}</p>{{end}}
+  <p class="contact">{{join (nwAll .Contact.Location .Contact.Phone .Contact.Email) " | "}}</p>
+  {{if or .Contact.LinkedIn .Contact.Portfolio}}<p class="contact">{{join (nwAll .Contact.LinkedIn .Contact.Portfolio) " | "}}</p>{{end}}
+</header>
+
+{{with .Summary}}<section><h2>Summary</h2><p>{{nw .}}</p></section>{{end}}
+
+{{with .Skills}}<section><h2>Skills</h2>
+  {{range .}}<p><strong>{{.Name}}:</strong> {{join (nwList .Items) ", "}}</p>{{end}}
+</section>{{end}}
+
+{{with .Experience}}<section><h2>Experience</h2>
+  {{range .}}<div class="entry">
+    <div class="row"><h3>{{nw .Title}}, {{nw .Company}}</h3><span class="dates">{{.Start}} – {{.End}}</span></div>
+    {{with .Location}}<p class="meta">{{nw .}}</p>{{end}}
+    {{with .Bullets}}<ul>{{range .}}<li>{{nw .}}</li>{{end}}</ul>{{end}}
+  </div>{{end}}
+</section>{{end}}
+
+{{with .Projects}}<section class="keep"><h2>Projects</h2>
+  {{range .}}<div class="entry">
+    <h3>{{nw .Name}}</h3>
+    {{with .Stack}}<p class="meta">{{join (nwList .) ", "}}</p>{{end}}
+    {{with .Bullets}}<ul>{{range .}}<li>{{nw .}}</li>{{end}}</ul>{{end}}
+  </div>{{end}}
+</section>{{end}}
+
+{{with .Education}}<section class="keep"><h2>Education</h2>
+  {{range .}}<div class="entry">
+    <div class="row"><h3>{{nw .Degree}}, {{nw .School}}{{with .Location}}, {{nw .}}{{end}}</h3><span class="dates">{{.End}}</span></div>
+    {{if or .GPA .Notes}}<p>{{with .GPA}}GPA {{.}}{{end}}{{if and .GPA .Notes}} | {{end}}{{join (nwList .Notes) "; "}}</p>{{end}}
+  </div>{{end}}
+</section>{{end}}
+
+{{with .Additional}}<section class="keep"><h2>Additional</h2>
+  {{range .}}<p>{{nw .}}</p>{{end}}
+</section>{{end}}
+</body>
+</html>

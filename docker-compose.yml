@@ -24,7 +24,7 @@ services:
       retries: 40
 
   chrome:
-    image: chromedp/headless-shell:159.0.8154.13
+    build: ./docker/chrome
     ports: ["9222:9222"]
 
   api:
@@ -46,7 +46,9 @@ services:
 
   # Go toolchain for tests and codegen (no local Go needed)
   godev:
-    image: golang:1.23-bookworm
+    build:
+      context: ./api
+      dockerfile: Dockerfile.dev
     working_dir: /src/api
     volumes:
       - ./:/src
