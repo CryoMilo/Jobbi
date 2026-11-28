@@ -1,18 +1,26 @@
 "use client";
 
-import { useState } from "react";
+import { useSearchParams } from "next/navigation";
+import { Suspense, useEffect, useState } from "react";
 import { AtsCard } from "@/components/AtsCard";
 import { IntensityControl } from "@/components/IntensityControl";
 import { NextButton } from "@/components/NextButton";
+import { ResumeEditor } from "@/components/ResumeEditor";
 import { ResumePreview } from "@/components/ResumePreview";
 import { VerdictCard } from "@/components/VerdictCard";
 import { api, ApiError } from "@/lib/api";
 import { aiKey } from "@/lib/aiKey";
-import type { Intensity, TailoringResult } from "@/lib/types";
+import type { Intensity, Profile, TailoringResult } from "@/lib/types";
 
 type Tab = "job" | "resume" | "check";
 
+// useSearchParams needs a Suspense boundary in Next.js 15 builds.
 export default function TailorPage() {
+  return <Suspense><Tailor /></Suspense>;
+}
+
+function Tailor() {
+  const params = useSearchParams();
   const [company, setCompany] = useState("");
   const [title, setTitle] = useState("");
   const [jd, setJd] = useState("");
@@ -23,6 +31,19 @@ export default function TailorPage() {
   const [newKey, setNewKey] = useState("");
   const [result, setResult] = useState<TailoringResult | null>(null);
   const [tab, setTab] = useState<Tab>("resume");
+  const [draft, setDraft] = useState<Profile | null>(null); // non-null while editing
+  const [changes, setChanges] = useState<string[] | null>(null);
+  const [saving, setSaving] = useState(false);
+
+  // /tailor?id=N reopens a saved tailoring (from History) so it can be edited or downloaded.
+  const openId = Number(params.get("id")) || 0;
+  useEffect(() => {
+    if (!openId) return;
+    api.getTailoring(openId).then((t) => {
+      setResult(t);
+      setCompany(t.company); setTitle(t.title); setJd(t.jobDescription); setIntensity(t.intensity);
+    }).catch(() => setError("Couldn't open that tailored resume."));
+  }, [openId]);
 
   async function tailor() {
     setError("");
@@ -56,6 +77,43 @@ export default function TailorPage() {
     window.dispatchEvent(new Event("jobbi:key"));
   }
 
+  async function saveEdits() {
+    if (!result || !draft) return;
+    setSaving(true);
+    setError("");
+    try {
+      setResult(await api.updateResume(result.id, draft));
+      setDraft(null);
+      setChanges(null);
+    } catch (e) {
+      setError(e instanceof ApiError ? e.message : "Couldn't save your edits.");
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  async function checkSpelling() {
+    if (!result) return;
+    const key = aiKey.get();
+    if (!key) { setKeyProblem("missing"); return; }
+    setSaving(true);
+    setError("");
+    try {
+      const r = await api.proofread(result.id, key);
+      setResult(r);
+      setChanges(r.changes);
+    } catch (e) {
+      if (e instanceof ApiError && (e.code === "ai_key_invalid" || e.code === "ai_key_missing")) {
+        setKeyProblem("invalid");
+        setError(e.message);
+      } else {
+        setError(e instanceof ApiError ? e.message : "Couldn't check spelling.");
+      }
+    } finally {
+      setSaving(false);
+    }
+  }
+
   function tryAnother() {
     setResult(null);
     setCompany(""); setTitle(""); setJd("");
@@ -66,7 +124,7 @@ export default function TailorPage() {
   const blocked = (result?.violations.length ?? 0) > 0;
   // One bright thing: the key bar, else the long-shot verdict, else Download, else Tailor.
   const tailorIsNext = !result && !keyProblem;
-  const downloadIsNext = !!result && !longShot && !blocked && !keyProblem;
+  const downloadIsNext = !!result && !longShot && !blocked && !keyProblem && !draft;
 
   return (
     <main className="page">
@@ -106,9 +164,17 @@ export default function TailorPage() {
               <h2>{result ? `Your resume for ${company}` : "Your tailored resume"}</h2>
               <span className="meta">{result ? `${result.pages} page${result.pages === 1 ? "" : "s"} · A4 · ATS-safe` : "Appears here after tailoring"}</span>
             </div>
-            {result && (blocked
-              ? <NextButton next={false} disabled>Download PDF</NextButton>
-              : <a className={`btn ${downloadIsNext ? "btn-next" : ""}`} href={api.pdfUrl(result.id)} download>Download PDF</a>)}
+            {result && draft && (<>
+              <button type="button" className="btn" onClick={() => setDraft(null)} disabled={saving}>Cancel</button>
+              <NextButton disabled={saving} onClick={saveEdits}>{saving ? "Checking…" : "Save changes"}</NextButton>
+            </>)}
+            {result && !draft && (<>
+              <button type="button" className="btn" onClick={() => { setDraft(result.resume); setChanges(null); }}>Edit lines</button>
+              <button type="button" className="btn" onClick={checkSpelling} disabled={saving}>{saving ? "Checking…" : "Check spelling"}</button>
+              {blocked
+                ? <NextButton next={false} disabled>Download PDF</NextButton>
+                : <a className={`btn ${downloadIsNext ? "btn-next" : ""}`} href={api.pdfUrl(result.id)} download>Download PDF</a>}
+            </>)}
           </div>
           {blocked && result && (
             <div className="flag" role="alert">
@@ -118,6 +184,12 @@ export default function TailorPage() {
               </div>
             </div>
           )}
+          {changes && (
+            <div className="changes" role="status">
+              {changes.length === 0 ? "No spelling mistakes or typos found." : <>Fixed {changes.length} spelling issue{changes.length === 1 ? "" : "s"}:<ul>{changes.map((c, i) => <li key={i}>{c}</li>)}</ul></>}
+            </div>
+          )}
+          {error && result && !keyProblem && <p className="alert" role="alert" style={{ borderRadius: 0 }}>{error}</p>}
           <div className="rbody">
             {busy ? (
               <div className="thinking" aria-live="polite">
@@ -126,7 +198,7 @@ export default function TailorPage() {
                 <strong>Tailoring your resume{company ? ` for ${company}` : ""}…</strong>
                 <span className="hint">Reading the job, checking your fit, rewriting, then checking every line against your profile.</span>
               </div>
-            ) : result ? <ResumePreview r={result.resume} /> : (
+            ) : result && draft ? <ResumeEditor value={draft} onChange={setDraft} /> : result ? <ResumePreview r={result.resume} /> : (
               <div className="thinking">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img src="/mascot/idle.svg" alt="" style={{ animation: "none" }} />

@@ -23,6 +23,8 @@ describe("HistoryPage", () => {
     expect(screen.getAllByRole("link", { name: /Download PDF/ })[0]).toHaveAttribute("href", "/api/tailorings/2/pdf");
     expect(screen.getAllByRole("link", { name: /Download PDF/ })).toHaveLength(1);
     expect(rows[2]).toHaveTextContent("Needs edits");
+    expect(screen.getByRole("link", { name: "Needs edits" })).toHaveAttribute("href", "/tailor?id=1");
+    expect(screen.getByRole("link", { name: "VML" })).toHaveAttribute("href", "/tailor?id=2");
   });
 
   it("shows the empty state", async () => {

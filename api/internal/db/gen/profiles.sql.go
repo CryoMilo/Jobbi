@@ -51,3 +51,19 @@ func (q *Queries) MaxProfileVersion(ctx context.Context, userID uint64) (int64, 
 	err := row.Scan(&column_1)
 	return column_1, err
 }
+
+const profileAt = `-- name: ProfileAt :one
+SELECT data FROM profiles WHERE user_id = ? AND version = ?
+`
+
+type ProfileAtParams struct {
+	UserID  uint64
+	Version int32
+}
+
+func (q *Queries) ProfileAt(ctx context.Context, arg ProfileAtParams) (json.RawMessage, error) {
+	row := q.db.QueryRowContext(ctx, profileAt, arg.UserID, arg.Version)
+	var data json.RawMessage
+	err := row.Scan(&data)
+	return data, err
+}

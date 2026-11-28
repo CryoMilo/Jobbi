@@ -154,3 +154,34 @@ func (q *Queries) ListTailorings(ctx context.Context, userID uint64) ([]ListTail
 	}
 	return items, nil
 }
+
+const updateTailoring = `-- name: UpdateTailoring :execrows
+UPDATE tailorings SET resume = ?, coverage = ?, violations = ?, pdf = ?, pages = ?
+WHERE user_id = ? AND id = ?
+`
+
+type UpdateTailoringParams struct {
+	Resume     json.RawMessage
+	Coverage   json.RawMessage
+	Violations json.RawMessage
+	Pdf        []byte
+	Pages      int32
+	UserID     uint64
+	ID         uint64
+}
+
+func (q *Queries) UpdateTailoring(ctx context.Context, arg UpdateTailoringParams) (int64, error) {
+	result, err := q.db.ExecContext(ctx, updateTailoring,
+		arg.Resume,
+		arg.Coverage,
+		arg.Violations,
+		arg.Pdf,
+		arg.Pages,
+		arg.UserID,
+		arg.ID,
+	)
+	if err != nil {
+		return 0, err
+	}
+	return result.RowsAffected()
+}

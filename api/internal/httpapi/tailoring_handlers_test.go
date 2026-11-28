@@ -50,11 +50,11 @@ func TestCreateTailoring(t *testing.T) {
 	w := s.do(http.MethodPost, "/api/tailorings", vmlJob, withKey)
 	require.Equal(t, http.StatusCreated, w.Code, w.Body.String())
 	var got struct {
-		ID       int64             `json:"id"`
-		Fit      ai.FitVerdict     `json:"fit"`
+		ID       int64              `json:"id"`
+		Fit      ai.FitVerdict      `json:"fit"`
 		Coverage ats.CoverageResult `json:"coverage"`
-		Synonyms []profile.Synonym `json:"synonyms"`
-		Pages    int               `json:"pages"`
+		Synonyms []profile.Synonym  `json:"synonyms"`
+		Pages    int                `json:"pages"`
 	}
 	require.NoError(t, json.Unmarshal(w.Body.Bytes(), &got))
 	require.Equal(t, "good", got.Fit.Level)

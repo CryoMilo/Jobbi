@@ -29,7 +29,6 @@ type PagesFunc func([]byte) (int, error)
 //go:embed template.html
 var templateHTML string
 
-
 var hyphenated = regexp.MustCompile(`\S*\w-\w\S*`)
 
 // nw escapes s and wraps hyphenated words so they never wrap mid-word
@@ -62,7 +61,7 @@ func join(items []template.HTML, sep string) template.HTML {
 }
 
 var tmpl = template.Must(template.New("resume").Funcs(template.FuncMap{"nw": nw, "nwAll": nwAll, "nwList": nwList,
-"join": join}).Parse(templateHTML))
+	"join": join}).Parse(templateHTML))
 
 // HTML renders the resume template.
 func HTML(r profile.Profile) (string, error) {

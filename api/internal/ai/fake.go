@@ -12,7 +12,9 @@ type Fake struct {
 	Analysis ats.JobAnalysis
 	Verdict  FitVerdict
 	Drafts   []TailorDraft // returned in order; the last one repeats
-	Err      error         // returned by every call when set
+	// ProofreadResult is returned by Proofread; zero value returns the resume unchanged.
+	ProofreadResult ProofreadResult
+	Err             error // returned by every call when set
 
 	TailorCalls int
 	Requests    []TailorRequest
@@ -40,4 +42,14 @@ func (f *Fake) Tailor(_ context.Context, _ string, req TailorRequest) (TailorDra
 		i = len(f.Drafts) - 1
 	}
 	return f.Drafts[i], nil
+}
+
+func (f *Fake) Proofread(_ context.Context, _ string, r profile.Profile) (ProofreadResult, error) {
+	if f.Err != nil {
+		return ProofreadResult{}, f.Err
+	}
+	if f.ProofreadResult.Resume.Contact.FullName == "" && len(f.ProofreadResult.Resume.Experience) == 0 {
+		return ProofreadResult{Resume: r, Changes: []string{}}, nil
+	}
+	return f.ProofreadResult, nil
 }

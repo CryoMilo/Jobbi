@@ -87,12 +87,12 @@ func (g *Gemini) once(ctx context.Context, key, system, user string, schema map[
 		} `json:"candidates"`
 	}
 	if err := json.Unmarshal(raw, &env); err != nil || len(env.Candidates) == 0 || len(env.Candidates[0].Content.Parts) == 0 {
-		return fmt.Errorf("empty reply: %w", errRetryable)
+		return fmt.Errorf("empty reply (%.200q): %w", string(raw), errRetryable)
 	}
 	text := strings.TrimSpace(env.Candidates[0].Content.Parts[0].Text)
 	text = strings.TrimSuffix(strings.TrimPrefix(strings.TrimPrefix(text, "```json"), "```"), "```")
 	if err := json.Unmarshal([]byte(text), out); err != nil {
-		return fmt.Errorf("reply was not valid JSON: %w", errRetryable)
+		return fmt.Errorf("reply was not valid JSON (%v; %d chars, starts %.80q): %w", err, len(text), text, errRetryable)
 	}
 	return nil
 }
@@ -183,4 +183,11 @@ func (g *Gemini) Tailor(ctx context.Context, key string, req TailorRequest) (Tai
 	var d TailorDraft
 	err := g.generate(ctx, key, tailorSystem, string(in), nil, &d)
 	return d, err
+}
+
+func (g *Gemini) Proofread(ctx context.Context, key string, r profile.Profile) (ProofreadResult, error) {
+	in, _ := json.Marshal(r)
+	var out ProofreadResult
+	err := g.generate(ctx, key, proofreadSystem, string(in), nil, &out)
+	return out, err
 }

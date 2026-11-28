@@ -34,5 +34,7 @@ export const api = {
   createTailoring: (body: CreateTailoring, key: string) => request<TailoringResult>("POST", "/api/tailorings", body, { "X-AI-Key": key }),
   listTailorings: () => request<TailoringSummary[]>("GET", "/api/tailorings"),
   getTailoring: (id: number) => request<TailoringDetail>("GET", `/api/tailorings/${id}`),
+  updateResume: (id: number, resume: Profile) => request<TailoringResult>("PUT", `/api/tailorings/${id}/resume`, resume),
+  proofread: (id: number, key: string) => request<TailoringResult & { changes: string[] }>("POST", `/api/tailorings/${id}/proofread`, undefined, { "X-AI-Key": key }),
   pdfUrl: (id: number) => `/api/tailorings/${id}/pdf`,
 };

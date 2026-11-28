@@ -177,7 +177,8 @@ svg.i { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-widt
 .list table { width: 100%; border-collapse: separate; border-spacing: 0; }
 .list th { text-align: left; font-size: 13px; font-weight: 800; color: var(--ink-2); padding: 12px 16px; }
 .list td { padding: 16px; border-top: 1px solid var(--line); vertical-align: middle; }
-.list .co { font-weight: 800; }
+.list .co { font-weight: 800; display: block; text-decoration: none; }
+.list .co:hover { text-decoration: underline; }
 .list .role, .list .muted { color: var(--ink-2); font-size: 14px; }
 .v { display: inline-flex; font-size: 13px; font-weight: 800; padding: 4px 10px; border-radius: 999px; white-space: nowrap; background: var(--good-soft); color: var(--good); }
 .v.strong { background: #DCEFE3; color: #1F5A36; }
@@ -198,3 +199,11 @@ svg.i { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-widt
   .list tbody tr td:nth-child(3) { grid-area: meta; justify-self: end; }
   .list .c-act { grid-area: act; }
 }
+
+/* Resume editor */
+.editor { width: 100%; max-width: 640px; display: grid; gap: 16px; padding-bottom: 28px; }
+.ed-group { border: 1.5px solid var(--line); border-radius: var(--radius-inner); padding: 12px 14px 14px; background: var(--card); display: grid; gap: 8px; }
+.ed-group legend { font-weight: 800; padding: 0 6px; }
+.ed-line { min-height: 64px; font-size: 14px; }
+.changes { padding: 12px 28px; border-bottom: 1px solid var(--line); background: var(--good-soft); color: var(--good); font-size: 14px; font-weight: 700; }
+.changes ul { margin: 4px 0 0 18px; font-weight: 600; color: #1F4D33; }

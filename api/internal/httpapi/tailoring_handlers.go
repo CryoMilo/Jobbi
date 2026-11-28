@@ -62,16 +62,10 @@ func (h *handlers) createTailoring(c *gin.Context) {
 		return
 	}
 	res, err := h.tailor.Run(ctx, tailor.RunInput{Key: key, JobDescription: in.JobDescription, Intensity: in.Intensity, Profile: prof, Rules: rules})
+	if h.aiError(c, err) {
+		return
+	}
 	switch {
-	case errors.Is(err, ai.ErrInvalidKey):
-		WriteError(c, http.StatusBadRequest, "ai_key_invalid", "Gemini rejected your key. Paste a new one.")
-		return
-	case errors.Is(err, ai.ErrQuota):
-		WriteError(c, http.StatusTooManyRequests, "ai_quota", "Your Gemini key hit its usage limit. Try again later.")
-		return
-	case errors.Is(err, ai.ErrBadResponse):
-		WriteError(c, http.StatusBadGateway, "ai_bad_response", "Gemini sent back something unusable. Try again.")
-		return
 	case errors.Is(err, tailor.ErrJobTooLong):
 		WriteError(c, http.StatusBadRequest, "job_too_long", "That's over 20,000 characters. Paste just the job description.")
 		return
@@ -183,3 +177,18 @@ func (h *handlers) internal(c *gin.Context, err error) {
 	WriteError(c, http.StatusInternalServerError, "internal", "Something went wrong.")
 }
 
+// aiError writes the response for an AI provider failure and reports whether it did.
+func (h *handlers) aiError(c *gin.Context, err error) bool {
+	switch {
+	case errors.Is(err, ai.ErrInvalidKey):
+		WriteError(c, http.StatusBadRequest, "ai_key_invalid", "Gemini rejected your key. Paste a new one.")
+	case errors.Is(err, ai.ErrQuota):
+		WriteError(c, http.StatusTooManyRequests, "ai_quota", "Your Gemini key hit its usage limit. Try again later.")
+	case errors.Is(err, ai.ErrBadResponse):
+		h.log.Printf("tailoring: unusable AI response: %v", err)
+		WriteError(c, http.StatusBadGateway, "ai_bad_response", "Gemini sent back something unusable. Try again.")
+	default:
+		return false
+	}
+	return true
+}

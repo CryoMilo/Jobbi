@@ -27,3 +27,7 @@ Keep every experience's company, title, location, start and end exactly as in th
 Never use any phrase listed in honesty rules "bannedPhrases". Skills marked "familiar" may appear only in the skills list, never in the summary or bullets.
 Fit on the page limit from the honesty rules (default 1 page): prefer fewer, stronger bullets.
 Return JSON: {"resume": <same shape as the profile JSON>, "synonyms": [{"jobTerm": "...", "profileSkill": "..."}]} where synonyms lists every place you used the job's wording for a skill the profile spells differently.`
+
+const proofreadSystem = `You proofread a resume. Fix only spelling mistakes, typos, doubled words and obvious grammar slips.
+Do not reword, shorten, reorder, add or remove anything else. Keep every name, number, date, skill and technical term exactly as written (e.g. "Next.js", "TanStack Router").
+Return JSON: {"resume": <the same JSON shape you were given, with only those fixes>, "changes": ["\"before\" → \"after\"", ...]}. Return an empty "changes" list when nothing needed fixing.`

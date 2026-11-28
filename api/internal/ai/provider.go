@@ -40,8 +40,15 @@ type TailorDraft struct {
 	Synonyms []profile.Synonym `json:"synonyms"`
 }
 
+// ProofreadResult is the resume with spelling and typos fixed, plus a list of what changed.
+type ProofreadResult struct {
+	Resume  profile.Profile `json:"resume"`
+	Changes []string        `json:"changes"`
+}
+
 type Provider interface {
 	Analyze(ctx context.Context, key, jobDescription string) (ats.JobAnalysis, error)
 	Fit(ctx context.Context, key string, a ats.JobAnalysis, p profile.Profile, r profile.HonestyRules) (FitVerdict, error)
 	Tailor(ctx context.Context, key string, req TailorRequest) (TailorDraft, error)
+	Proofread(ctx context.Context, key string, resume profile.Profile) (ProofreadResult, error)
 }

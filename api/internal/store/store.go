@@ -242,3 +242,31 @@ func (s *Store) GetTailoring(ctx context.Context, userID, id int64) (Tailoring, 
 		Fit: r.Fit, Coverage: r.Coverage, Violations: r.Violations, Synonyms: r.Synonyms, PDF: r.Pdf, Pages: int(r.Pages), CreatedAt: r.CreatedAt,
 	}, nil
 }
+
+// ProfileAt returns a specific saved version of the user's profile.
+func (s *Store) ProfileAt(ctx context.Context, userID int64, version int) (profile.Profile, error) {
+	data, err := s.q.ProfileAt(ctx, gen.ProfileAtParams{UserID: uint64(userID), Version: int32(version)})
+	if err != nil {
+		return profile.Profile{}, notFound(err)
+	}
+	var p profile.Profile
+	return p, json.Unmarshal(data, &p)
+}
+
+// UpdateTailoring replaces an edited tailoring's resume, checks and PDF.
+func (s *Store) UpdateTailoring(ctx context.Context, userID, id int64, t Tailoring) error {
+	resume, err := json.Marshal(t.Resume)
+	if err != nil {
+		return err
+	}
+	n, err := s.q.UpdateTailoring(ctx, gen.UpdateTailoringParams{
+		Resume: resume, Coverage: t.Coverage, Violations: t.Violations, Pdf: t.PDF, Pages: int32(t.Pages),
+		UserID: uint64(userID), ID: uint64(id),
+	})
+	if err != nil || n > 0 {
+		return err
+	}
+	// MySQL reports 0 rows when nothing changed; only a missing row is an error.
+	_, err = s.GetTailoring(ctx, userID, id)
+	return err
+}

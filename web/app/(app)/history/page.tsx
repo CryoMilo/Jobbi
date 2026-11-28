@@ -41,13 +41,13 @@ export default function HistoryPage() {
             <tbody className="num">
               {rows.map((r) => (
                 <tr key={r.id}>
-                  <td><div className="co">{r.company}</div><div className="role">{r.title}</div></td>
+                  <td><Link className="co" href={`/tailor?id=${r.id}`}>{r.company}</Link><div className="role">{r.title}</div></td>
                   <td><span className={`v ${r.fitLevel}`}>{labels[r.fitLevel] ?? r.fitLevel}</span></td>
                   <td><b>{r.matched}/{r.total}</b></td>
                   <td className="muted c-int">{r.intensity[0].toUpperCase() + r.intensity.slice(1)}</td>
                   <td className="muted c-date">{date(r.createdAt)}</td>
                   <td className="c-act">
-                    {r.blocked ? <span className="muted" title="Some lines failed the honesty check, so there's no PDF to download yet.">Needs edits</span> : <a className="icon-btn" href={api.pdfUrl(r.id)} download aria-label={`Download PDF for ${r.company}`}>
+                    {r.blocked ? <Link className="btn" href={`/tailor?id=${r.id}`} title="Some lines failed the honesty check. Open it to edit them.">Needs edits</Link> : <a className="icon-btn" href={api.pdfUrl(r.id)} download aria-label={`Download PDF for ${r.company}`}>
                       <svg className="i" viewBox="0 0 24 24" aria-hidden><path d="M12 4v11m0 0l-4.5-4.5M12 15l4.5-4.5M5 19.5h14" /></svg>
                     </a>}
                   </td>

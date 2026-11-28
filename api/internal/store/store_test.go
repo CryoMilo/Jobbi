@@ -126,3 +126,34 @@ func TestDeleteExpiredSessions(t *testing.T) {
 	require.NoError(t, s.db.QueryRow(`SELECT COUNT(*) FROM sessions`).Scan(&n))
 	require.Equal(t, 1, n)
 }
+
+func TestProfileAtAndUpdateTailoring(t *testing.T) {
+	s, ctx := newTestStore(t), context.Background()
+	a, _ := s.CreateUser(ctx, "a@example.com", "h")
+	b, _ := s.CreateUser(ctx, "b@example.com", "h")
+	p := fixture(t)
+	_, _ = s.SaveProfile(ctx, a, p)
+	p2 := fixture(t)
+	p2.Headline = "Changed"
+	_, _ = s.SaveProfile(ctx, a, p2)
+	got, err := s.ProfileAt(ctx, a, 1)
+	require.NoError(t, err)
+	require.Equal(t, p.Headline, got.Headline)
+	_, err = s.ProfileAt(ctx, b, 1)
+	require.ErrorIs(t, err, ErrNotFound)
+
+	id, err := s.SaveTailoring(ctx, a, Job{Company: "VML", Title: "Dev", Description: "jd", Analysis: json.RawMessage(`{}`)},
+		Tailoring{ProfileVersion: 1, Intensity: "balanced", Resume: p, Fit: json.RawMessage(`{}`), Coverage: json.RawMessage(`{}`), Violations: json.RawMessage(`[{"reason":"x"}]`), PDF: []byte("old"), Pages: 2})
+	require.NoError(t, err)
+	edited := p
+	edited.Summary = "Edited summary."
+	upd := Tailoring{Resume: edited, Coverage: json.RawMessage(`{"total":1}`), Violations: json.RawMessage(`[]`), PDF: []byte("new"), Pages: 1}
+	require.ErrorIs(t, s.UpdateTailoring(ctx, b, id, upd), ErrNotFound)
+	require.NoError(t, s.UpdateTailoring(ctx, a, id, upd))
+	tl, err := s.GetTailoring(ctx, a, id)
+	require.NoError(t, err)
+	require.Equal(t, "Edited summary.", tl.Resume.Summary)
+	require.Equal(t, []byte("new"), tl.PDF)
+	require.Equal(t, 1, tl.Pages)
+	require.JSONEq(t, `[]`, string(tl.Violations))
+}
