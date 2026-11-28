@@ -1,8 +1,9 @@
 import type { Metadata } from "next";
-import { Nunito_Sans } from "next/font/google";
+import localFont from "next/font/local";
 import "./globals.css";
 
-const nunito = Nunito_Sans({ subsets: ["latin"], variable: "--font-nunito", weight: ["400", "600", "700", "800"] });
+// Self-hosted (variable font, all weights) so builds never depend on reaching Google Fonts.
+const nunito = localFont({ src: "./fonts/nunito-sans-latin.woff2", variable: "--font-nunito", weight: "200 1000", display: "swap" });
 
 export const metadata: Metadata = {
   title: "Jobbi",
