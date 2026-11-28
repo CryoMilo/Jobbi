@@ -58,9 +58,7 @@ func TestUserIsolation(t *testing.T) {
 	b, _ := s.CreateUser(ctx, "b@example.com", "h")
 	_, err := s.SaveProfile(ctx, a, fixture(t))
 	require.NoError(t, err)
-	jobID, err := s.CreateJob(ctx, a, Job{Company: "VML", Title: "Dev", Description: "jd", Analysis: json.RawMessage(`{}`)})
-	require.NoError(t, err)
-	tid, err := s.CreateTailoring(ctx, a, Tailoring{JobID: jobID, ProfileVersion: 1, Intensity: "balanced", Resume: fixture(t),
+	tid, err := s.SaveTailoring(ctx, a, Job{Company: "VML", Title: "Dev", Description: "jd", Analysis: json.RawMessage(`{}`)}, Tailoring{ProfileVersion: 1, Intensity: "balanced", Resume: fixture(t),
 		Fit: json.RawMessage(`{"level":"good"}`), Coverage: json.RawMessage(`{}`), Violations: json.RawMessage(`[]`), PDF: []byte("%PDF"), Pages: 1})
 	require.NoError(t, err)
 
@@ -104,4 +102,27 @@ func TestRulesDefaultEmpty(t *testing.T) {
 	r2, err := s.Rules(ctx, uid)
 	require.NoError(t, err)
 	require.Equal(t, []string{"full-stack"}, r2.BannedPhrases)
+}
+
+func TestSaveTailoringIsAtomic(t *testing.T) {
+	s, ctx := newTestStore(t), context.Background()
+	a, _ := s.CreateUser(ctx, "a@example.com", "h")
+	_, err := s.SaveTailoring(ctx, a, Job{Company: "VML", Title: "Dev", Description: "jd", Analysis: json.RawMessage(`{}`)},
+		Tailoring{Intensity: "not-a-level", Resume: fixture(t), Fit: json.RawMessage(`{}`), Coverage: json.RawMessage(`{}`), Violations: json.RawMessage(`[]`), PDF: []byte("x")})
+	require.Error(t, err)
+	var jobs int
+	require.NoError(t, s.db.QueryRow(`SELECT COUNT(*) FROM jobs`).Scan(&jobs))
+	require.Equal(t, 0, jobs, "a failed tailoring must not leave its job row behind")
+}
+
+func TestDeleteExpiredSessions(t *testing.T) {
+	s, ctx := newTestStore(t), context.Background()
+	uid, _ := s.CreateUser(ctx, "a@example.com", "h")
+	now := time.Now().UTC()
+	require.NoError(t, s.CreateSession(ctx, uid, "old", now.Add(-time.Hour)))
+	require.NoError(t, s.CreateSession(ctx, uid, "new", now.Add(time.Hour)))
+	require.NoError(t, s.DeleteExpiredSessions(ctx, now))
+	var n int
+	require.NoError(t, s.db.QueryRow(`SELECT COUNT(*) FROM sessions`).Scan(&n))
+	require.Equal(t, 1, n)
 }

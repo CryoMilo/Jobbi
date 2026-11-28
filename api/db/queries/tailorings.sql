@@ -3,7 +3,7 @@ INSERT INTO tailorings (user_id, job_id, profile_version, intensity, resume, fit
 VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?);
 
 -- name: ListTailorings :many
-SELECT t.id, j.company, j.title, t.intensity, t.fit, t.coverage, t.created_at
+SELECT t.id, j.company, j.title, t.intensity, t.fit, t.coverage, t.violations, t.created_at
 FROM tailorings t JOIN jobs j ON j.id = t.job_id
 WHERE t.user_id = ?
 ORDER BY t.created_at DESC, t.id DESC;

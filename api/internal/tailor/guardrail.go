@@ -146,5 +146,23 @@ func Check(draft, source profile.Profile, rules profile.HonestyRules, vocab []st
 			out = append(out, Violation{sec, line, fmt.Sprintf("dates changed from %s – %s", match.Start, match.End)})
 		}
 	}
+	for i, ed := range draft.Education {
+		ok := false
+		for _, s := range source.Education {
+			ok = ok || (s.Degree == ed.Degree && s.School == ed.School && s.End == ed.End)
+		}
+		if !ok {
+			out = append(out, Violation{fmt.Sprintf("education[%d]", i), ed.Degree + ", " + ed.School, "degree, school or date isn't in your profile"})
+		}
+	}
+	for i, pr := range draft.Projects {
+		ok := false
+		for _, s := range source.Projects {
+			ok = ok || s.Name == pr.Name
+		}
+		if !ok {
+			out = append(out, Violation{fmt.Sprintf("projects[%d]", i), pr.Name, fmt.Sprintf("%q isn't a project in your profile", pr.Name)})
+		}
+	}
 	return out
 }

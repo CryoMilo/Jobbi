@@ -47,9 +47,9 @@ export default function HistoryPage() {
                   <td className="muted c-int">{r.intensity[0].toUpperCase() + r.intensity.slice(1)}</td>
                   <td className="muted c-date">{date(r.createdAt)}</td>
                   <td className="c-act">
-                    <a className="icon-btn" href={api.pdfUrl(r.id)} download aria-label={`Download PDF for ${r.company}`}>
+                    {r.blocked ? <span className="muted" title="Some lines failed the honesty check, so there's no PDF to download yet.">Needs edits</span> : <a className="icon-btn" href={api.pdfUrl(r.id)} download aria-label={`Download PDF for ${r.company}`}>
                       <svg className="i" viewBox="0 0 24 24" aria-hidden><path d="M12 4v11m0 0l-4.5-4.5M12 15l4.5-4.5M5 19.5h14" /></svg>
-                    </a>
+                    </a>}
                   </td>
                 </tr>
               ))}

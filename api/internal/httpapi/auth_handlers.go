@@ -29,6 +29,7 @@ func (h *handlers) login(c *gin.Context) {
 		WriteError(c, http.StatusUnauthorized, "invalid_credentials", "That email and password don't match.")
 		return
 	}
+	_ = h.st.DeleteExpiredSessions(c.Request.Context(), time.Now().UTC()) // housekeeping; a failure here must not block login
 	token, hash := auth.NewToken()
 	if err := h.st.CreateSession(c.Request.Context(), u.ID, hash, time.Now().UTC().Add(auth.SessionTTL)); err != nil {
 		WriteError(c, http.StatusInternalServerError, "internal", "Something went wrong.")

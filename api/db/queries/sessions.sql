@@ -6,3 +6,6 @@ SELECT user_id FROM sessions WHERE token_hash = ? AND expires_at > ?;
 
 -- name: DeleteSession :exec
 DELETE FROM sessions WHERE token_hash = ?;
+
+-- name: DeleteExpiredSessions :exec
+DELETE FROM sessions WHERE expires_at <= ?;

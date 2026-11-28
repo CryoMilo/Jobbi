@@ -86,16 +86,13 @@ func (h *handlers) createTailoring(c *gin.Context) {
 	if violations == nil {
 		violations = []tailor.Violation{}
 	}
-	jobID, err := h.st.CreateJob(ctx, uid, store.Job{Company: in.Company, Title: in.Title, Description: in.JobDescription, Analysis: mustJSON(res.Analysis)})
-	if err != nil {
-		h.internal(c, err)
-		return
-	}
-	id, err := h.st.CreateTailoring(ctx, uid, store.Tailoring{
-		JobID: jobID, ProfileVersion: version, Intensity: in.Intensity, Resume: res.Resume,
-		Fit: mustJSON(res.Fit), Coverage: mustJSON(res.Coverage), Violations: mustJSON(violations),
-		Synonyms: mustJSON(res.Synonyms), PDF: res.PDF, Pages: res.Pages,
-	})
+	id, err := h.st.SaveTailoring(ctx, uid,
+		store.Job{Company: in.Company, Title: in.Title, Description: in.JobDescription, Analysis: mustJSON(res.Analysis)},
+		store.Tailoring{
+			ProfileVersion: version, Intensity: in.Intensity, Resume: res.Resume,
+			Fit: mustJSON(res.Fit), Coverage: mustJSON(res.Coverage), Violations: mustJSON(violations),
+			Synonyms: mustJSON(res.Synonyms), PDF: res.PDF, Pages: res.Pages,
+		})
 	if err != nil {
 		h.internal(c, err)
 		return
@@ -120,7 +117,7 @@ func (h *handlers) listTailorings(c *gin.Context) {
 		_ = json.Unmarshal(r.Coverage, &cov)
 		out = append(out, gin.H{
 			"id": r.ID, "company": r.Company, "title": r.Title, "intensity": r.Intensity,
-			"fitLevel": fit.Level, "matched": len(cov.Matched), "total": cov.Total,
+			"fitLevel": fit.Level, "matched": len(cov.Matched), "total": cov.Total, "blocked": r.Blocked,
 			"createdAt": r.CreatedAt.UTC().Format(time.RFC3339),
 		})
 	}

@@ -85,3 +85,21 @@ func TestCheckFamiliarOnlyInSkills(t *testing.T) {
 	require.Len(t, v, 1)
 	require.Contains(t, v[0].Reason, "Node.js")
 }
+
+func TestCheckDegreeChanged(t *testing.T) {
+	src := fixture(t)
+	d := fixture(t)
+	d.Education[0].Degree = "M.Sc. Information Technology"
+	v := Check(d, src, profile.HonestyRules{}, vocab(src))
+	require.Len(t, v, 1)
+	require.Equal(t, "education[0]", v[0].Section)
+}
+
+func TestCheckProjectRenamed(t *testing.T) {
+	src := fixture(t)
+	d := fixture(t)
+	d.Projects[0].Name = "Enterprise Ordering Platform"
+	v := Check(d, src, profile.HonestyRules{}, vocab(src))
+	require.Len(t, v, 1)
+	require.Equal(t, "projects[0]", v[0].Section)
+}

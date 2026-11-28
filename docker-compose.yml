@@ -4,7 +4,6 @@ services:
     environment:
       MYSQL_ROOT_PASSWORD: jobbi
       MYSQL_DATABASE: jobbi
-    ports: ["3306:3306"]
     volumes: [mysql-data:/var/lib/mysql]
     healthcheck:
       test: ["CMD", "mysqladmin", "ping", "-h", "127.0.0.1", "-pjobbi"]
@@ -16,7 +15,6 @@ services:
     environment:
       MYSQL_ROOT_PASSWORD: jobbi
       MYSQL_DATABASE: jobbi_test
-    ports: ["3307:3306"]
     tmpfs: [/var/lib/mysql]
     healthcheck:
       test: ["CMD", "mysqladmin", "ping", "-h", "127.0.0.1", "-pjobbi"]
@@ -25,7 +23,6 @@ services:
 
   chrome:
     build: ./docker/chrome
-    ports: ["9222:9222"]
 
   api:
     build: ./api
@@ -33,7 +30,6 @@ services:
       JOBBI_DSN: root:jobbi@tcp(mysql:3306)/jobbi?parseTime=true&multiStatements=true
       JOBBI_CHROME_URL: http://chrome:9222
       JOBBI_AI: ${JOBBI_AI:-}
-    ports: ["8080:8080"]
     depends_on:
       mysql: { condition: service_healthy }
       chrome: { condition: service_started }
@@ -42,7 +38,7 @@ services:
     build: ./web
     environment:
       API_URL: http://api:8080
-    ports: ["3000:3000"]
+    ports: ["127.0.0.1:3000:3000"]
     depends_on: [api]
 
   # Go toolchain for tests and codegen (no local Go needed)

@@ -153,6 +153,13 @@ func TestPdfFilenameAndBlock(t *testing.T) {
 	w = s.do(http.MethodGet, "/api/tailorings/"+strconv.FormatInt(got.ID, 10)+"/pdf", nil, nil)
 	require.Equal(t, http.StatusConflict, w.Code)
 	require.Equal(t, "has_violations", errCode(t, w))
+
+	w = s.do(http.MethodGet, "/api/tailorings", nil, nil)
+	var list []map[string]any
+	require.NoError(t, json.Unmarshal(w.Body.Bytes(), &list))
+	require.Len(t, list, 2)
+	require.Equal(t, true, list[0]["blocked"])
+	require.Equal(t, false, list[1]["blocked"])
 }
 
 func TestOtherUserTailoring404(t *testing.T) {

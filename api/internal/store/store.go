@@ -76,6 +76,7 @@ type TailoringSummary struct {
 	Intensity string
 	Fit       json.RawMessage
 	Coverage  json.RawMessage
+	Blocked   bool // has guardrail violations, so no PDF download
 	CreatedAt time.Time
 }
 
@@ -116,6 +117,11 @@ func (s *Store) SessionUser(ctx context.Context, tokenHash string, now time.Time
 		return 0, notFound(err)
 	}
 	return int64(id), nil
+}
+
+// DeleteExpiredSessions removes sessions that expired at or before now.
+func (s *Store) DeleteExpiredSessions(ctx context.Context, now time.Time) error {
+	return s.q.DeleteExpiredSessions(ctx, now)
 }
 
 func (s *Store) DeleteSession(ctx context.Context, tokenHash string) error {
@@ -178,11 +184,8 @@ func (s *Store) Rules(ctx context.Context, userID int64) (profile.HonestyRules, 
 	return r, json.Unmarshal(data, &r)
 }
 
-func (s *Store) CreateJob(ctx context.Context, userID int64, j Job) (int64, error) {
-	return s.q.CreateJob(ctx, gen.CreateJobParams{UserID: uint64(userID), Company: j.Company, Title: j.Title, Description: j.Description, Analysis: j.Analysis})
-}
-
-func (s *Store) CreateTailoring(ctx context.Context, userID int64, t Tailoring) (int64, error) {
+// SaveTailoring writes the job and its tailoring in one transaction.
+func (s *Store) SaveTailoring(ctx context.Context, userID int64, j Job, t Tailoring) (int64, error) {
 	resume, err := json.Marshal(t.Resume)
 	if err != nil {
 		return 0, err
@@ -190,11 +193,25 @@ func (s *Store) CreateTailoring(ctx context.Context, userID int64, t Tailoring) 
 	if len(t.Synonyms) == 0 {
 		t.Synonyms = json.RawMessage(`[]`)
 	}
-	return s.q.CreateTailoring(ctx, gen.CreateTailoringParams{
-		UserID: uint64(userID), JobID: uint64(t.JobID), ProfileVersion: int32(t.ProfileVersion),
+	tx, err := s.db.BeginTx(ctx, nil)
+	if err != nil {
+		return 0, err
+	}
+	defer tx.Rollback()
+	q := s.q.WithTx(tx)
+	jobID, err := q.CreateJob(ctx, gen.CreateJobParams{UserID: uint64(userID), Company: j.Company, Title: j.Title, Description: j.Description, Analysis: j.Analysis})
+	if err != nil {
+		return 0, err
+	}
+	id, err := q.CreateTailoring(ctx, gen.CreateTailoringParams{
+		UserID: uint64(userID), JobID: uint64(jobID), ProfileVersion: int32(t.ProfileVersion),
 		Intensity: gen.TailoringsIntensity(t.Intensity), Resume: resume, Fit: t.Fit, Coverage: t.Coverage,
 		Violations: t.Violations, Synonyms: t.Synonyms, Pdf: t.PDF, Pages: int32(t.Pages),
 	})
+	if err != nil {
+		return 0, err
+	}
+	return id, tx.Commit()
 }
 
 func (s *Store) ListTailorings(ctx context.Context, userID int64) ([]TailoringSummary, error) {
@@ -204,7 +221,8 @@ func (s *Store) ListTailorings(ctx context.Context, userID int64) ([]TailoringSu
 	}
 	out := make([]TailoringSummary, 0, len(rows))
 	for _, r := range rows {
-		out = append(out, TailoringSummary{ID: int64(r.ID), Company: r.Company, Title: r.Title, Intensity: string(r.Intensity), Fit: r.Fit, Coverage: r.Coverage, CreatedAt: r.CreatedAt})
+		out = append(out, TailoringSummary{ID: int64(r.ID), Company: r.Company, Title: r.Title, Intensity: string(r.Intensity), Fit: r.Fit, Coverage: r.Coverage,
+			Blocked: len(r.Violations) > 0 && string(r.Violations) != "[]" && string(r.Violations) != "null", CreatedAt: r.CreatedAt})
 	}
 	return out, nil
 }
