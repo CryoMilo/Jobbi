@@ -12,8 +12,8 @@ import (
 )
 
 const createTailoring = `-- name: CreateTailoring :execlastid
-INSERT INTO tailorings (user_id, job_id, profile_version, intensity, resume, fit, coverage, violations, pdf, pages)
-VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+INSERT INTO tailorings (user_id, job_id, profile_version, intensity, resume, fit, coverage, violations, synonyms, pdf, pages)
+VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
 `
 
 type CreateTailoringParams struct {
@@ -25,6 +25,7 @@ type CreateTailoringParams struct {
 	Fit            json.RawMessage
 	Coverage       json.RawMessage
 	Violations     json.RawMessage
+	Synonyms       json.RawMessage
 	Pdf            []byte
 	Pages          int32
 }
@@ -39,6 +40,7 @@ func (q *Queries) CreateTailoring(ctx context.Context, arg CreateTailoringParams
 		arg.Fit,
 		arg.Coverage,
 		arg.Violations,
+		arg.Synonyms,
 		arg.Pdf,
 		arg.Pages,
 	)
@@ -50,7 +52,7 @@ func (q *Queries) CreateTailoring(ctx context.Context, arg CreateTailoringParams
 
 const getTailoring = `-- name: GetTailoring :one
 SELECT t.id, t.job_id, j.company, j.title, j.description, j.analysis, t.profile_version, t.intensity,
-       t.resume, t.fit, t.coverage, t.violations, t.pdf, t.pages, t.created_at
+       t.resume, t.fit, t.coverage, t.violations, t.synonyms, t.pdf, t.pages, t.created_at
 FROM tailorings t JOIN jobs j ON j.id = t.job_id
 WHERE t.user_id = ? AND t.id = ?
 `
@@ -73,6 +75,7 @@ type GetTailoringRow struct {
 	Fit            json.RawMessage
 	Coverage       json.RawMessage
 	Violations     json.RawMessage
+	Synonyms       json.RawMessage
 	Pdf            []byte
 	Pages          int32
 	CreatedAt      time.Time
@@ -94,6 +97,7 @@ func (q *Queries) GetTailoring(ctx context.Context, arg GetTailoringParams) (Get
 		&i.Fit,
 		&i.Coverage,
 		&i.Violations,
+		&i.Synonyms,
 		&i.Pdf,
 		&i.Pages,
 		&i.CreatedAt,

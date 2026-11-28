@@ -63,6 +63,7 @@ type Tailoring struct {
 	Fit            json.RawMessage
 	Coverage       json.RawMessage
 	Violations     json.RawMessage
+	Synonyms       json.RawMessage
 	PDF            []byte
 	Pages          int
 	CreatedAt      time.Time
@@ -186,10 +187,13 @@ func (s *Store) CreateTailoring(ctx context.Context, userID int64, t Tailoring) 
 	if err != nil {
 		return 0, err
 	}
+	if len(t.Synonyms) == 0 {
+		t.Synonyms = json.RawMessage(`[]`)
+	}
 	return s.q.CreateTailoring(ctx, gen.CreateTailoringParams{
 		UserID: uint64(userID), JobID: uint64(t.JobID), ProfileVersion: int32(t.ProfileVersion),
 		Intensity: gen.TailoringsIntensity(t.Intensity), Resume: resume, Fit: t.Fit, Coverage: t.Coverage,
-		Violations: t.Violations, Pdf: t.PDF, Pages: int32(t.Pages),
+		Violations: t.Violations, Synonyms: t.Synonyms, Pdf: t.PDF, Pages: int32(t.Pages),
 	})
 }
 
@@ -217,6 +221,6 @@ func (s *Store) GetTailoring(ctx context.Context, userID, id int64) (Tailoring, 
 	return Tailoring{
 		ID: int64(r.ID), JobID: int64(r.JobID), Company: r.Company, Title: r.Title, Description: r.Description,
 		Analysis: r.Analysis, ProfileVersion: int(r.ProfileVersion), Intensity: string(r.Intensity), Resume: resume,
-		Fit: r.Fit, Coverage: r.Coverage, Violations: r.Violations, PDF: r.Pdf, Pages: int(r.Pages), CreatedAt: r.CreatedAt,
+		Fit: r.Fit, Coverage: r.Coverage, Violations: r.Violations, Synonyms: r.Synonyms, PDF: r.Pdf, Pages: int(r.Pages), CreatedAt: r.CreatedAt,
 	}, nil
 }

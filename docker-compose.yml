@@ -32,6 +32,7 @@ services:
     environment:
       JOBBI_DSN: root:jobbi@tcp(mysql:3306)/jobbi?parseTime=true&multiStatements=true
       JOBBI_CHROME_URL: http://chrome:9222
+      JOBBI_AI: ${JOBBI_AI:-}
     ports: ["8080:8080"]
     depends_on:
       mysql: { condition: service_healthy }

@@ -9,16 +9,20 @@ import (
 
 	"jobbi/api/internal/auth"
 	"jobbi/api/internal/store"
+	"jobbi/api/internal/tailor"
 )
 
 // Deps holds everything handlers need. Later tasks add fields.
 type Deps struct {
 	Store  *store.Store
+	Tailor tailor.Service
 	Logger *log.Logger // defaults to stderr
 }
 
 type handlers struct {
-	st *store.Store
+	st     *store.Store
+	tailor tailor.Service
+	log    *log.Logger
 }
 
 func NewRouter(d Deps) *gin.Engine {
@@ -28,7 +32,7 @@ func NewRouter(d Deps) *gin.Engine {
 		d.Logger = log.New(os.Stderr, "", log.LstdFlags)
 	}
 	r.Use(requestLogger(d.Logger), recovery(d.Logger))
-	h := &handlers{st: d.Store}
+	h := &handlers{st: d.Store, tailor: d.Tailor, log: d.Logger}
 
 	api := r.Group("/api")
 	api.GET("/healthz", func(c *gin.Context) { c.JSON(http.StatusOK, gin.H{"ok": true}) })
@@ -44,5 +48,9 @@ func NewRouter(d Deps) *gin.Engine {
 	priv.PUT("/profile", h.putProfile)
 	priv.GET("/honesty-rules", h.getRules)
 	priv.PUT("/honesty-rules", h.putRules)
+	priv.POST("/tailorings", h.createTailoring)
+	priv.GET("/tailorings", h.listTailorings)
+	priv.GET("/tailorings/:id", h.getTailoring)
+	priv.GET("/tailorings/:id/pdf", h.tailoringPDF)
 	return r
 }

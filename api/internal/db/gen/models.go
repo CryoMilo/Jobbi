@@ -98,6 +98,7 @@ type Tailoring struct {
 	Pdf            []byte
 	Pages          int32
 	CreatedAt      time.Time
+	Synonyms       json.RawMessage
 }
 
 type User struct {
