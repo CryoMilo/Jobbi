@@ -1,0 +1,23 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "overused-font",
+        "value": "arial",
+        "createdAt": "2026-11-28T08:48:04.524Z",
+        "reason": "Claude: Arial is the ATS-safe resume document font inside the never-themed .paper preview, matching the real PDF template; the UI font is Nunito Sans"
+      },
+      {
+        "rule": "cream-palette",
+        "value": "*",
+        "files": [
+          "mockups/**"
+        ],
+        "createdAt": "2026-11-28T08:48:17.254Z",
+        "reason": "user confirmed: picked the Warm Cards direction, whose ground is the warm tint #FBEFE6, on the decision page"
+      }
+    ]
+  }
+}

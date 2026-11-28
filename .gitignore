@@ -5,3 +5,8 @@ resume/
 .DS_Store
 .claude/settings.local.json
 .impeccable/config.local.json
+
+# Impeccable working files (decision sketches, review captures)
+.impeccable/mocks/
+.impeccable/review/
+.impeccable/reference/
