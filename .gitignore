@@ -1,0 +1,7 @@
+# Private: Oak's real resume and tailored versions (repo will be public)
+resume/
+
+# Local machine / tool settings
+.DS_Store
+.claude/settings.local.json
+.impeccable/config.local.json
